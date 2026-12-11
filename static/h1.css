@@ -1,0 +1,70 @@
+/* Qaldyq · H1 "control room" layer. Loaded last, after the generated theme-dark.css.
+   Palette and shell; the dashboard control room styles live at the end of this file. */
+:root{--h1-bg:#0b0c0d;--h1-panel:#141618;--h1-panel2:#1b1e21;--h1-line:#2a2e31;--h1-text:#eef0f1;--h1-muted:#8a9196;--h1-red:#ff4b3e;--h1-green:#34d27b;--h1-white:#f4f5f6;--h1-amber:#f0a73a}
+@media screen{
+:root{--bg:var(--h1-bg);--white:var(--h1-panel);--line:var(--h1-line);--ink:var(--h1-text);--muted:var(--h1-muted);--forest:var(--h1-white);--forest-deep:var(--h1-white);--lime:var(--h1-green);--mint:var(--h1-panel2);color-scheme:dark}
+html,body{background:var(--h1-bg);color:var(--h1-text)}
+body{background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:44px 44px;background-attachment:fixed}
+
+/* Shell: the sidebar becomes a top bar; every id and button stays where app.js expects it. */
+.app-shell.h1{display:block}
+.h1 .sidebar{position:sticky;top:0;inset:auto;width:auto;height:60px;flex-direction:row;align-items:center;gap:14px;padding:0 20px;background:#0b0c0de6;backdrop-filter:blur(14px);border:0;border-bottom:1px solid var(--h1-line);color:var(--h1-text);transform:none;box-shadow:none;z-index:40}
+.h1 .sidebar>.brand{margin:0;font-size:0;gap:0;flex:none}
+.h1 .sidebar>.brand img{display:none}
+.h1 .sidebar>.brand>span{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--h1-text);display:flex;align-items:center;gap:9px}
+.h1 .sidebar>.brand>span:before{content:"Q";display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--h1-white);color:#000;font-size:15px;font-weight:900;letter-spacing:0}
+.h1 .sidebar>.brand .brand-dot{display:none}
+.h1 .workspace,.h1 .nav-caption,.h1 .campus-card,.h1 .profile .avatar,.h1 .profile>div{display:none}
+.h1 .sidebar nav{display:flex;gap:4px;flex:1;min-width:0;max-height:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px;margin:0 auto;background:#16181acc;border:1px solid var(--h1-line);border-radius:12px;max-width:max-content}
+.h1 .sidebar nav{height:auto;min-height:0;flex-wrap:nowrap;align-self:center;align-items:center}
+.h1 .sidebar nav::-webkit-scrollbar{display:none}
+.h1 .nav-item{width:auto;flex:none;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#b8bec2;background:transparent;gap:7px;margin:0;white-space:nowrap}
+.h1 .nav-item{min-height:0;height:32px;box-shadow:none;transform:none}
+.h1 .nav-item .icon{width:15px;height:15px}
+.language-switch{background:#16181a;box-shadow:inset 0 0 0 1px var(--h1-line)}
+.language-switch button{color:#b8bec2;background:transparent}
+.language-switch button.active,.language-switch button[aria-pressed="true"]{background:var(--h1-white);color:#000;box-shadow:none}
+.h1 .nav-item:hover{background:#24272a;color:var(--h1-text)}
+.h1 .nav-item.active{background:var(--h1-white);color:#000}
+.h1 .nav-item.active:before,.h1 .nav-item.active:after{display:none}
+.h1 .nav-count{background:var(--h1-red);color:#fff;border-radius:6px;min-width:18px;padding:0 5px;font-size:10px;line-height:18px;margin:0}
+.h1 .sidebar-bottom{margin:0;flex:none}
+.h1 .profile{border:0;margin:0;padding:0}
+.h1 .profile .icon-btn{width:32px;height:32px;border-radius:9px;background:#24272a;color:#cfd3d6;margin:0}
+.h1 .content-wrap{margin-left:0;width:100%}
+.h1 .topbar{height:52px;background:transparent;border-bottom:1px solid #ffffff0d;backdrop-filter:none;padding:0 28px}
+.h1 .breadcrumb{color:var(--h1-muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.h1 .breadcrumb strong{color:var(--h1-text)}
+.h1 .mobile-menu{display:none!important}
+.h1 .top-avatar{background:var(--h1-white);color:#000;border-radius:9px}
+.h1 .icon-btn{color:#cfd3d6}
+.h1 .demo-chip{background:#16181a;border:1px solid var(--h1-line);color:var(--h1-muted)}
+.h1 .main{max-width:1440px;padding:26px 28px}
+.h1 .app-footer{border-color:var(--h1-line);color:#5f666b}
+
+/* Surfaces, type and controls */
+.h1 h1{font-weight:500;letter-spacing:-.02em}
+.h1 .eyebrow,.h1 .studio-kicker{color:var(--h1-muted);letter-spacing:.14em}
+.h1 .panel,.h1 .stat-card,.h1 .insight,.h1 .food-panel,.h1 .motion-card,.h1 .motion-banner,.h1 .connection-bar,.h1 .table-wrap{background:var(--h1-panel);border:1px solid var(--h1-line);box-shadow:none}
+.h1 .stat-card{border-radius:16px}
+.h1 .stat-value{font-weight:300;letter-spacing:-.02em}
+.h1 .btn.primary,.h1 .btn-primary{background:var(--h1-white);color:#000;border-color:var(--h1-white)}
+.h1 .btn.primary:hover{background:#fff}
+.h1 .btn:not(.primary){background:#1d2023;color:var(--h1-text);border-color:var(--h1-line)}
+.h1 input,.h1 select,.h1 textarea{background:#16181a;color:var(--h1-text);border-color:var(--h1-line)}
+.h1 .period-tabs{background:#16181a;border:1px solid var(--h1-line)}
+.h1 .period-tabs button.selected{background:var(--h1-white);color:#000}
+.h1 .trend.good{color:var(--h1-green)}.h1 .trend.bad{color:var(--h1-red)}
+.h1 table th{color:var(--h1-muted)}
+.h1 .mini-progress i{background:var(--h1-green)}
+
+@media(max-width:760px){
+ .h1 .sidebar{padding:0 12px;gap:8px;height:56px}
+ .h1 .sidebar>.brand>span{font-size:0;gap:0}
+ .h1 .sidebar nav{margin:0}
+ .h1 .topbar{padding:0 14px;height:50px}
+ .h1 .breadcrumb>span,.h1 .breadcrumb>.icon{display:none}
+ .h1 .demo-chip{display:none}
+ .h1 .main{padding:20px 14px}
+}
+}
