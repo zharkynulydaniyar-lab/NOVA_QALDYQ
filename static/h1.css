@@ -58,6 +58,23 @@ body{background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-grad
 .h1 table th{color:var(--h1-muted)}
 .h1 .mini-progress i{background:var(--h1-green)}
 
+/* ---------- Login ---------- */
+.login-layout{background:var(--h1-bg)}
+.login-story{background:radial-gradient(80% 60% at 50% 60%,#1a1d20,#0b0c0d 75%);color:var(--h1-text);border-right:1px solid var(--h1-line)}
+.login-story:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(70% 60% at 50% 60%,#000,transparent);pointer-events:none}
+.login-story>*{position:relative}
+.login-story .brand{color:var(--h1-text);font-size:0;gap:0}.login-story .brand img,.login-story .brand-dot{display:none}
+.login-story .brand>span{font-size:15px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.login-story .brand>span:before{content:"Q";display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--h1-white);color:#000;font-size:17px;font-weight:900;letter-spacing:0}
+.login-story h1{color:var(--h1-text);font-weight:400}.login-story p,.login-story .eyebrow,.login-story .story-footer{color:var(--h1-muted)}
+.h1-login-campus{display:block;max-width:560px;margin:10px auto 0}.h1-login-campus .h1-campus{max-width:none}
+.login-panel{background:var(--h1-panel)}
+.login-box h2{color:var(--h1-text);font-weight:500}
+.login-box .pill{background:#1d2023;color:#cfd3d6;border:1px solid var(--h1-line)}
+.login-box .demo-note{background:#1d2023;color:var(--h1-muted);border:1px solid var(--h1-line)}
+.login-box select,.login-box input{background:#0f1113;color:var(--h1-text);border-color:var(--h1-line)}
+.login-box .btn.primary,.login-box button[type=submit]{background:var(--h1-white);color:#000;border-color:var(--h1-white)}
+
 /* ---------- Control room (dashboard hero, h1-campus.js) ---------- */
 .h1-room{background:radial-gradient(90% 70% at 50% 35%,#1a1d20,#0e0f11 72%);border:1px solid var(--h1-line);border-radius:22px;padding:14px;margin:0 0 22px;position:relative;overflow:hidden}
 .h1-room:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(65% 55% at 50% 40%,#000,transparent);pointer-events:none}
