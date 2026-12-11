@@ -75,7 +75,7 @@ body{background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-grad
 
 /* ATU main building, streets and the list rows of the control room */
 .h1-campus .atu-main polygon{stroke:#0b0c0d;stroke-width:.6}
-.h1-campus .atu-sign{font:800 13px/1 "Segoe UI",sans-serif;letter-spacing:.12em;fill:#f4f5f6}
+.h1-campus .atu-roof-text{font:700 3.3px/1 "Segoe UI",sans-serif;letter-spacing:.02em;fill:#1f4f93}.h1-campus .atu-entrance-sign{font:800 4.5px/1 "Segoe UI",sans-serif;fill:#fff}.h1-campus .atu-main polygon{stroke-width:.25}.h1-campus .atu-main .atu-window,.h1-campus .atu-main .atu-podium:not(:nth-child(-n+3)){stroke:none}
 .h1-campus .street{font:600 9px/1 "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;fill:#8a9196}
 .h1-campus .pin rect{stroke:#8a9196}.h1-campus .pin.is-alert rect{stroke:#ff4b3e}
 .h1-legend .is-atu:before{background:#f4f5f6}

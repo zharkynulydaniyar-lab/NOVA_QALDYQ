@@ -36,7 +36,7 @@
   let B; // bounds of the current drawing
   const grow = (x, y) => { B.x0 = Math.min(B.x0, x); B.x1 = Math.max(B.x1, x); B.y0 = Math.min(B.y0, y); B.y1 = Math.max(B.y1, y); };
   const pts = list => list.map(([x, y]) => { grow(x, y); return `${x.toFixed(1)},${y.toFixed(1)}`; }).join(' ');
-  const FACES = { idle: ['#e9ebec', '#c3c7ca', '#9ba0a4'], ok: ['#f4f5f6', '#cdd1d4', '#a5aaae'], late: ['#f4f5f6', '#cdd1d4', '#a5aaae'], alert: ['#ff8a80', '#ff4b3e', '#c9302a'], plate: ['#3e4347', '#2c3033', '#212427'], atu: ['#f7f8f9', '#d9dcde', '#b3b8bb'], glass: ['#8fa3ad', '#5d707a', '#4a5a63'] };
+  const FACES = { idle: ['#e9ebec', '#c3c7ca', '#9ba0a4'], ok: ['#f4f5f6', '#cdd1d4', '#a5aaae'], late: ['#f4f5f6', '#cdd1d4', '#a5aaae'], alert: ['#ff8a80', '#ff4b3e', '#c9302a'], plate: ['#3e4347', '#2c3033', '#212427'],  };
   function box(x, y, w, d, h, tone, z = 0, cls = '') {
     const c = FACES[tone] || FACES.idle;
     const top = [iso(x, y, z + h), iso(x + w, y, z + h), iso(x + w, y + d, z + h), iso(x, y + d, z + h)];
@@ -49,33 +49,64 @@
     for (let i = 0.45; i < w - 0.3; i += 0.8) for (let k = 0.5; k < h - 0.35; k += 0.8) s += `<polygon points="${pts([iso(x + i, y, k), iso(x + i + 0.42, y, k), iso(x + i + 0.42, y, k + 0.38), iso(x + i, y, k + 0.38)])}" fill="#00000030"/>`;
     return s;
   }
-  // Horizontal glazing band per storey on both visible faces of a block.
-  function bands(x, y, w, d, z0, floors, fh) {
-    let s = '';
-    for (let f = 0; f < floors; f++) {
-      const a = z0 + f * fh + fh * 0.32, b = a + fh * 0.42;
-      s += `<polygon points="${pts([iso(x + 0.15, y + d, a), iso(x + w - 0.15, y + d, a), iso(x + w - 0.15, y + d, b), iso(x + 0.15, y + d, b)])}" fill="#3a4a53" opacity=".75"/>`;
-      s += `<polygon points="${pts([iso(x + w, y + 0.15, a), iso(x + w, y + d - 0.15, a), iso(x + w, y + d - 0.15, b), iso(x + w, y + 0.15, b)])}" fill="#2c3a42" opacity=".75"/>`;
-    }
-    return s;
-  }
   const tree = (x, y) => { const [cx, cy] = iso(x, y, 0); grow(cx - 6, cy - 20); grow(cx + 6, cy); return `<g class="deco"><rect x="${(cx - 1).toFixed(1)}" y="${(cy - 9).toFixed(1)}" width="2" height="9" fill="#6b7277"/><circle cx="${cx.toFixed(1)}" cy="${(cy - 13).toFixed(1)}" r="5.5" fill="#cfd3d6" stroke="#0b0c0d" stroke-width=".6"/></g>`; };
   // Text lying on the ground along the x axis (angle 30°) or the y axis (−30°, reading left to right).
   const street = (x, y, text, axis) => { const [cx, cy] = iso(x, y, 0); grow(cx - 70, cy - 20); grow(cx + 70, cy + 20); return `<text class="street" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${axis === 'x' ? 30 : -30})" text-anchor="middle">${text}</text>`; };
   const HEIGHTS = [2.6, 4.2, 1.6, 2.2, 3.0, 1.5, 2.4, 1.9, 3.4];
 
-  /* The 13-storey ATU main building at the corner of Tole bi and Baitursynov streets: a two-storey podium and an
-     eleven-storey slab with glazing bands and the ATU sign on the crown. A landmark, not an organisation. */
+  /* The ATU main building (Tole bi 100), drawn from a photo of it: a long white 11-storey slab with a blue
+     window grid on a two-storey peach podium (13 storeys in all), blue ornament bands under the roof and above
+     the podium, the university name and emblem on the roof with a mast, an entrance with the АТУ sign, and a
+     lower peach wing with a light-blue cornice to the right. Kept in its real colours as the campus landmark;
+     it is not an organisation and cannot be selected. */
+  const ATU = { white: ['#f6f7f8', '#e6e9eb', '#c2c7ca'], peach: ['#f3c3a3', '#e8a27c', '#c4825d'], cornice: ['#c9ced1', '#8fcbeb', '#6aa9c9'], roof: ['#d9dde0', '#b9bec1', '#9aa0a4'] };
+  function face(x0, x1, y, z0, z1, fill, cls) { return `<polygon class="${cls}" points="${pts([iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)])}" fill="${fill}"/>`; }
+  function sideFace(x, y0, y1, z0, z1, fill, cls) { return `<polygon class="${cls}" points="${pts([iso(x, y0, z0), iso(x, y1, z0), iso(x, y1, z1), iso(x, y0, z1)])}" fill="${fill}"/>`; }
+  function tinted(x, y, w, d, h, c, z = 0, cls = '') {
+    return `<polygon class="${cls}" points="${pts([iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x, y + d, z + h)])}" fill="${c[1]}"/>` +
+      `<polygon class="${cls}" points="${pts([iso(x + w, y, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x + w, y, z + h)])}" fill="${c[2]}"/>` +
+      `<polygon class="${cls}" points="${pts([iso(x, y, z + h), iso(x + w, y, z + h), iso(x + w, y + d, z + h), iso(x, y + d, z + h)])}" fill="${c[0]}"/>`;
+  }
   function atuMain(x, y) {
-    const fh = 0.42, podium = 2, tower = 11, top = (podium + tower) * fh;
-    let s = `<g class="atu-main" data-landmark="atu-main" data-floors="${podium + tower}"><title>АТУ бас корпусы · Төле би, 100 · 13 қабат</title>`;
-    s += box(x - 1.2, y - 0.6, 6.6, 5.2, podium * fh, 'atu') + bands(x - 1.2, y - 0.6, 6.6, 5.2, 0, podium, fh);
-    s += box(x, y, 4.2, 3.6, tower * fh, 'atu', podium * fh) + bands(x, y, 4.2, 3.6, podium * fh, tower, fh);
-    s += box(x + 1.1, y + 0.8, 2.0, 1.8, 0.5, 'glass', top);
-    // Dark sign plate across the crown of the street-facing side, with the white ATU lettering.
-    s += `<polygon class="atu-plate" points="${pts([iso(x + 0.35, y + 3.6, top - 0.95), iso(x + 3.0, y + 3.6, top - 0.95), iso(x + 3.0, y + 3.6, top - 0.1), iso(x + 0.35, y + 3.6, top - 0.1)])}" fill="#0b0c0d"/>`;
-    const [sx, sy] = iso(x + 0.6, y + 3.6, top - 0.75);
-    s += `<text class="atu-sign" transform="matrix(0.866 0.5 0 1 ${sx.toFixed(1)} ${sy.toFixed(1)})">ATU</text>`;
+    const fh = 0.42, podium = 2, floors = 11, z0 = podium * fh, top = z0 + floors * fh;
+    const L = 9.2, D = 2.6, front = y + D; // slab length along the street-facing side, depth, front plane
+    let s = `<g class="atu-main" data-landmark="atu-main" data-floors="${podium + floors}"><title>Алматы технологиялық университеті · Төле би, 100 · 13 қабат</title>`;
+    // Lower wing on the right (peach, light-blue cornice), drawn first because it sits further back.
+    s += tinted(x + L - 0.2, y - 1.2, 3.6, 3.4, 4 * fh, ATU.peach, 0, 'atu-wing');
+    s += tinted(x + L - 0.2, y - 1.2, 3.6, 3.4, 0.28, ATU.cornice, 4 * fh, 'atu-wing');
+    for (let i = 0.35; i < 3.3; i += 0.55) for (let f = 0; f < 4; f++) s += face(x + L - 0.2 + i, x + L - 0.2 + i + 0.3, y - 1.2 + 3.4, f * fh + 0.12, f * fh + 0.32, '#5d7f93', 'atu-wing');
+    // Podium: two peach storeys, slightly deeper than the slab, with the entrance and the АТУ sign.
+    s += tinted(x - 0.3, y - 0.4, L + 0.6, D + 1.4, z0, ATU.peach, 0, 'atu-podium');
+    const pf = y - 0.4 + D + 1.4;
+    for (let i = 0.2; i < L + 0.2; i += 0.6) s += face(x - 0.3 + i, x - 0.3 + i + 0.34, pf, 0.12, z0 - 0.14, '#6f8796', 'atu-podium');
+    const ex = x + L / 2 - 0.9;
+    s += face(ex, ex + 1.8, pf + 0.01, 0, z0 - 0.08, '#2d3e4a', 'atu-entrance') + face(ex + 0.3, ex + 1.5, pf + 0.02, z0 - 0.06, z0 + 0.2, '#1f5fae', 'atu-entrance');
+    const [ax, ay] = iso(ex + 0.55, pf + 0.02, z0 - 0.02);
+    s += `<text class="atu-entrance-sign" transform="matrix(0.866 0.5 0 1 ${ax.toFixed(1)} ${ay.toFixed(1)})">АТУ</text>`;
+    // Ornament band between podium and slab.
+    s += tinted(x - 0.05, y - 0.05, L + 0.1, D + 0.1, 0.22, [ '#2a5fa8', '#1f4f93', '#173f78'], z0, 'atu-ornament');
+    s += `<polyline class="atu-ornament" points="${pts([...Array(24)].map((_, i) => iso(x + i * L / 23, front + 0.06, z0 + (i % 2 ? 0.17 : 0.05))))}" fill="none" stroke="#e9f2ff" stroke-width=".8"/>`;
+    // White slab with the blue window grid on the long side and a few columns on the end.
+    s += tinted(x, y, L, D, floors * fh, ATU.white, z0 + 0.22, 'atu-slab');
+    for (let f = 0; f < floors - 1; f++) {
+      const a = z0 + 0.22 + f * fh + 0.1, b = a + fh * 0.58;
+      for (let c = 0; c < 22; c++) { const cx = x + 0.22 + c * (L - 0.44) / 22; s += face(cx, cx + 0.3, front, a, b, c % 2 ? '#2f7fd0' : '#3b8ee0', 'atu-window'); }
+      for (let c = 0; c < 5; c++) { const cy = y + 0.25 + c * 0.45; s += sideFace(x + L, cy, cy + 0.26, a, b, '#2466a8', 'atu-window'); }
+    }
+    // Ornament band under the roof.
+    s += face(x, x + L, front + 0.01, top + 0.22 - 0.5, top + 0.22 - 0.2, '#1f4f93', 'atu-ornament');
+    s += `<polyline class="atu-ornament" points="${pts([...Array(30)].map((_, i) => iso(x + i * L / 29, front + 0.02, top + 0.22 - (i % 2 ? 0.27 : 0.43))))}" fill="none" stroke="#e9f2ff" stroke-width=".7"/>`;
+    // Roof: sign boards with the university name, the emblem between them and the mast.
+    const rz = top + 0.22, sy = y + 0.5;
+    s += tinted(x + 0.4, sy, 3.9, 0.12, 0.42, ATU.roof, rz, 'atu-roof-sign') + tinted(x + 4.9, sy, 3.9, 0.12, 0.42, ATU.roof, rz, 'atu-roof-sign');
+    const [t1x, t1y] = iso(x + 0.55, sy + 0.12, rz + 0.12), [t2x, t2y] = iso(x + 5.05, sy + 0.12, rz + 0.12);
+    s += `<text class="atu-roof-text" transform="matrix(0.866 0.5 0 1 ${t1x.toFixed(1)} ${t1y.toFixed(1)})">АЛМАТЫ ТЕХНОЛОГИЯЛЫҚ УНИВЕРСИТЕТІ</text>`;
+    s += `<text class="atu-roof-text" transform="matrix(0.866 0.5 0 1 ${t2x.toFixed(1)} ${t2y.toFixed(1)})">АЛМАТИНСКИЙ ТЕХНОЛОГИЧЕСКИЙ УНИВЕРСИТЕТ</text>`;
+    const [ex2, ey2] = iso(x + 4.6, sy + 0.12, rz + 0.25);
+    s += `<circle class="atu-roof-sign" cx="${ex2.toFixed(1)}" cy="${ey2.toFixed(1)}" r="4.2" fill="#1f4f93" stroke="#e9f2ff" stroke-width=".8"/>`;
+    const [mx, my] = iso(x + 4.6, y + 1.6, rz), mtop = my - 2.3 * S;
+    grow(mx, mtop);
+    s += `<line class="atu-mast" x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${mx.toFixed(1)}" y2="${mtop.toFixed(1)}" stroke="#c2c7ca" stroke-width="1.4"/><line x1="${(mx - 4).toFixed(1)}" y1="${(mtop + 12).toFixed(1)}" x2="${(mx + 4).toFixed(1)}" y2="${(mtop + 12).toFixed(1)}" stroke="#c2c7ca" stroke-width="1"/><line x1="${(mx - 3).toFixed(1)}" y1="${(mtop + 22).toFixed(1)}" x2="${(mx + 3).toFixed(1)}" y2="${(mtop + 22).toFixed(1)}" stroke="#c2c7ca" stroke-width="1"/>`;
     return s + '</g>';
   }
 
@@ -83,10 +114,10 @@
     B = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
     const cols = 3, rows = Math.max(1, Math.ceil(orgs.length / cols)), pitch = 5, w = 3.4, rowStart = 7;
     const width = (cols - 1) * pitch + w, depth = rowStart + (rows - 1) * pitch + w;
-    let s = box(-1.6, -1.8, width + 3.2, depth + 3.4, 0.35, 'plate', -0.35);
+    let s = box(-1.6, -2.8, width + 3.2, depth + 4.4, 0.35, 'plate', -0.35);
     s += street(width / 2, depth + 2.4, 'Төле би көшесі', 'x') + street(width + 2.4, depth / 2 + 1, 'Байтұрсынұлы көшесі', 'y');
     s += tree(-0.9, rowStart - 1.6) + tree(width + 0.6, -0.9) + tree(width + 0.6, rowStart - 1.6);
-    s += atuMain(width / 2 - 2.1, -0.6);
+    s += atuMain(0.3, -1.0);
     const spots = orgs.map((org, i) => ({ org, i, x: (i % cols) * pitch, y: rowStart + Math.floor(i / cols) * pitch })).sort((a, b) => a.x + a.y - (b.x + b.y));
     const pins = [];
     for (const { org, i, x, y } of spots) {
