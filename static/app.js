@@ -192,7 +192,7 @@ function renderMain() {
   const views={dashboard:dashboardView,reports:reportsView,food:foodView,qr:qrView,notifications:notificationsView,organizations:organizationsView,impact:impactView,guide:guideView};
   for(const [key,view] of extraViews())views[key]=view.render;
   const retainedScenes = new Map($$('[data-worker-scene]').map(el=>[el.dataset.workerScene,el]));
-  $('#main').innerHTML = state.loading && !state.reports.length ? '<div class="loading">Деректер жүктелуде…</div>' : views[state.view]();
+  $('#main').innerHTML = state.loading && !state.reports.length ? '<div class="loading skeleton"><span class="sr-only">Деректер жүктелуде…</span><div class="sk-line"></div><div class="sk-line wide"></div><div class="sk-cards"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div><div class="sk-block"></div></div>' : views[state.view]();
   $$('[data-worker-scene]').forEach(el=>{const retained=retainedScenes.get(el.dataset.workerScene);if(retained)el.replaceWith(retained);});
   $('#main').setAttribute('aria-busy',String(state.loading));
   bindCommon();

@@ -1,0 +1,24 @@
+/* Qaldyq · interface motion for the staff workspace (v7). Paired with motion.js. */
+.view-enter>*{animation:q-rise .5s cubic-bezier(.2,.8,.2,1) both}
+.view-enter>*:nth-child(2){animation-delay:.05s}.view-enter>*:nth-child(3){animation-delay:.1s}.view-enter>*:nth-child(4){animation-delay:.15s}
+.view-enter>*:nth-child(5){animation-delay:.2s}.view-enter>*:nth-child(6){animation-delay:.25s}.view-enter>*:nth-child(n+7){animation-delay:.3s}
+.view-enter .stat-grid>*{animation:q-rise .5s cubic-bezier(.2,.8,.2,1) both}
+.view-enter .stat-grid>*:nth-child(1){animation-delay:.12s}.view-enter .stat-grid>*:nth-child(2){animation-delay:.18s}.view-enter .stat-grid>*:nth-child(3){animation-delay:.24s}.view-enter .stat-grid>*:nth-child(4){animation-delay:.3s}
+@keyframes q-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.stat-value{font-variant-numeric:tabular-nums}
+.stat-card{transition:transform .2s ease,box-shadow .2s ease}
+@media(hover:hover){.stat-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px #0d3b2e14}}
+.mini-progress i{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.view-enter .mini-progress i{animation:q-grow 1s cubic-bezier(.2,.8,.2,1) both .2s}
+@keyframes q-grow{from{width:0}}
+
+/* Skeleton while the first period data loads (the .loading class is kept for the e2e check). */
+.loading.skeleton{display:block;min-height:0;padding-top:6px}
+.sk-line,.sk-card,.sk-block{border-radius:14px;background:linear-gradient(90deg,#edf3e5 25%,#f8fbf3 50%,#edf3e5 75%);background-size:300% 100%;animation:q-shimmer 1.3s linear infinite}
+.sk-line{height:14px;width:22%;margin:0 0 12px}.sk-line.wide{height:30px;width:46%;margin-bottom:26px}
+.sk-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.sk-card{height:118px}
+.sk-block{height:260px}
+@keyframes q-shimmer{from{background-position:100% 0}to{background-position:-200% 0}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){.sk-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.view-enter>*,.view-enter .stat-grid>*,.view-enter .mini-progress i{animation:none}.sk-line,.sk-card,.sk-block{animation:none;background:#edf3e5}.stat-card,.mini-progress i{transition:none}}

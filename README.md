@@ -133,7 +133,7 @@ python -m unittest discover -s tests
 ```
 
 ```bash
-node --test tests/app.test.cjs tests/offline.test.cjs tests/i18n.test.cjs
+node --test tests/app.test.cjs tests/offline.test.cjs tests/i18n.test.cjs tests/telegram.test.cjs tests/student.test.cjs
 ```
 
 Сценарий быстрого ввода в браузере (нужен запущенный сервер и Playwright):
