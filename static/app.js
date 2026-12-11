@@ -101,7 +101,7 @@ async function boot() {
     try {state.boot = await api('/api/bootstrap');}
     catch(error){if(!error.network)throw error;const active=await QStore.get('active-user');const cached=await QStore.get('boot');if(!cached||cached.user.id!==active)throw error;state.boot=cached;}
     csrf = state.boot.csrf;
-    if(previousUser!==state.boot.user.id){state.reports=[];state.previous=[];state.food=null;state.inbox=null;state.period='quarter';state.category='0';Object.assign(state,periodRange('quarter',state.boot.today,state.boot.demo_date));}
+    if(previousUser!==state.boot.user.id){state.campusOrg='';state.reports=[];state.previous=[];state.food=null;state.inbox=null;state.period='quarter';state.category='0';Object.assign(state,periodRange('quarter',state.boot.today,state.boot.demo_date));}
     if (state.boot.user.role === 'operator') state.org = String(state.boot.user.org_id); else state.org = '0';
     state.view = location.hash === '#new-report' ? 'reports' : location.hash==='#notifications'?'notifications':'dashboard';
     renderShell(); await loadData();
@@ -231,7 +231,7 @@ function dashboardView() {
   const submittedOrgs=new Set(state.reports.filter(r=>r.status!=='draft'&&r.status!=='returned').map(r=>r.org_id));
   const missing=organizations.filter(o=>!submittedOrgs.has(o.id));
   return heading('Кампусқа шолу','Қалдық есебі, ресурстар және экологиялық көрсеткіштер.',createButton())+
-    (window.QaldyqCampus?QaldyqCampus.controlRoom({orgs:state.boot.organizations,reports:state.reports,accepted:rows,selected:state.campusOrg||state.org,today:new Date(state.boot.today+'T12:00:00'),canSelect:state.boot.user.role!=='operator'}):studioHero(rows))+
+    (window.QaldyqCampus?QaldyqCampus.controlRoom({orgs:state.boot.organizations,reports:state.reports,accepted:rows,selected:(state.boot.user.role!=='operator'&&state.campusOrg)||state.org,today:new Date(state.boot.today+'T12:00:00'),canSelect:state.boot.user.role!=='operator',range:{start:state.start,end:state.end}}):studioHero(rows))+
     filters()+statsCards()+(typeof dashboardExtras==='function'?dashboardExtras():'')+
     `<div class="chart-grid"><section class="panel chart-panel"><div class="panel-title"><div><h2>Қалдық динамикасы</h2><p>Қабылданған есептер · килограмм</p></div><span class="legend-dot">Ағымдағы кезең</span></div>${lineChart(rows)}</section><section class="panel"><div class="panel-title"><div><h2>Қалдық құрамы</h2><p>Түрлер бойынша бөлініс</p></div>${icon('leaf')}</div>${compositionChart(rows,kg)}</section></div>`+
     `<section class="panel chart-panel"><div class="panel-title"><div><h2>Ұйымдарды салыстыру</h2><p>Қабылданған есептер · килограмм</p></div>${icon('building')}</div>${orgChart(rows)}</section>`+
@@ -341,6 +341,7 @@ function bindCommon() {
     if(!el.value || !el.checkValidity()){toast('Кезең күндерін дұрыс көрсетіңіз.',true);return;}
     state[key]=el.value;if(key==='start'||key==='end')state.period='custom';
     if(key==='org'&&!orgCategories(state.org).some(c=>String(c.id)===state.category))state.category='0';
+    if(key==='org')state.campusOrg=''; // the control room follows the new filter instead of a stale pick
     state.page=1;loadData();
   });});
   $$('[data-status]').forEach(el=>el.addEventListener('click',()=>{state.status=el.dataset.status;state.page=1;renderMain();}));

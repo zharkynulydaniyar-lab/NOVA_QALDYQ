@@ -28,8 +28,11 @@ def _map(r, g, b, text=False):
     light = 0.07 + (1 - light) ** (0.5 if text else 0.8) * 0.88
     # Keep half of the original colourfulness (not of HLS saturation, which explodes near white),
     # so tinted paper backgrounds become neutral graphite while brand colours stay recognisable.
+    # H1 is monochrome: soft and brand tints become graphite; only strong signal colours
+    # (alert reds, status greens, warning ambers) keep half of their colour.
+    chroma *= 0.5 if chroma > 0.45 else 0.08
     room = 1 - abs(2 * light - 1)
-    return colorsys.hls_to_rgb(h, light, min(1, chroma * 0.5 / room) if room else 0)
+    return colorsys.hls_to_rgb(h, light, min(1, chroma / room) if room else 0)
 
 
 def darken(color: str, text: bool = False) -> str:

@@ -40,7 +40,7 @@ body{background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-grad
 .h1 .icon-btn{color:#cfd3d6}
 .h1 .demo-chip{background:#16181a;border:1px solid var(--h1-line);color:var(--h1-muted)}
 .h1 .main{max-width:1440px;padding:26px 28px}
-.h1 .app-footer{border-color:var(--h1-line);color:#5f666b}
+.h1 .app-footer{border-color:var(--h1-line);color:#8a9196}
 
 /* Surfaces, type and controls */
 .h1 h1{font-weight:500;letter-spacing:-.02em}
@@ -58,11 +58,33 @@ body{background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-grad
 .h1 table th{color:var(--h1-muted)}
 .h1 .mini-progress i{background:var(--h1-green)}
 
+/* Status badges: the only colour in the monochrome UI is signal colour. */
+.h1 .badge{background:#1d2023;color:#cfd3d6;border:1px solid var(--h1-line)}
+.h1 .badge:before{background:currentColor}
+.h1 .badge.accepted,.h1 .badge.act-done,.h1 .badge.act-evaluated,.h1 .badge.tr-confirmed{background:#0f2a1b;color:#7fe3aa;border-color:#1c4a30}
+.h1 .badge.submitted,.h1 .badge.in_review,.h1 .badge.act-approved,.h1 .badge.act-in_progress,.h1 .badge.tr-handed{background:#2a2112;color:#f7c27a;border-color:#4a3a1c}
+.h1 .badge.returned,.h1 .badge.act-rejected,.h1 .badge.tr-cancelled{background:#2f1512;color:#ff8a80;border-color:#5a2621}
+.h1 .badge.draft,.h1 .badge.act-proposed,.h1 .badge.tr-planned{background:#1d2023;color:#b8bec2}
+.h1 .trend.good{color:#7fe3aa}.h1 .trend.bad{color:#ff8a80}
+
 /* White "result" card, as in the H1 reference (impact calculator). */
 .h1 .result-primary{background:var(--h1-white);border-color:#fff;color:#0b0c0d}
 .h1 .result-primary *{color:#0b0c0d}
 .h1 .result-primary span,.h1 .result-primary small,.h1 .result-primary p{color:#4a5054}
 .h1 .result-primary hr,.h1 .result-primary [class*=divider]{border-color:#d5d8da}
+
+/* ATU main building, streets and the list rows of the control room */
+.h1-campus .atu-main polygon{stroke:#0b0c0d;stroke-width:.6}
+.h1-campus .atu-sign{font:800 13px/1 "Segoe UI",sans-serif;letter-spacing:.12em;fill:#f4f5f6}
+.h1-campus .street{font:600 9px/1 "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;fill:#8a9196}
+.h1-campus .pin rect{stroke:#8a9196}.h1-campus .pin.is-alert rect{stroke:#ff4b3e}
+.h1-legend .is-atu:before{background:#f4f5f6}
+.h1-list .h1-row{display:flex;flex-direction:column;padding:8px;border-bottom:1px solid var(--h1-line);font-size:11px}.h1-list .h1-row:last-child{border:0}
+.h1-list .h1-row small{color:var(--h1-muted)}
+.h1-list .is-alert .h1-name:before{content:"▲ ";color:var(--h1-red)}.h1-list .is-late .h1-name:before{content:"▲ ";color:var(--h1-amber)}
+.h1-list button,.h1-list .h1-row{min-width:0}.h1-list .h1-name{max-width:100%}
+.h1-more{margin:6px 8px;font-size:11px;color:var(--h1-muted)}
+.h1-kv b .h1-name{max-width:110px}
 
 /* ---------- Login ---------- */
 .login-layout{background:var(--h1-bg)}
@@ -86,7 +108,8 @@ body{background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-grad
 .h1-room:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(65% 55% at 50% 40%,#000,transparent);pointer-events:none}
 .h1-zones{display:flex;gap:6px;justify-content:center;overflow-x:auto;scrollbar-width:none;position:relative;padding:2px}
 .h1-zones{justify-content:flex-start;mask-image:linear-gradient(90deg,#000 92%,transparent)}
-.h1-zone{flex:none;border:0;background:#24272a;color:#cfd3d6;border-radius:8px;padding:7px 11px;font-family:inherit;font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap}
+.h1-zone{flex:none;border:0;background:#24272a;color:#cfd3d6;border-radius:8px;padding:7px 11px;font-family:inherit;font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;max-width:230px}
+.h1-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.h1-zone:hover{background:#2e3236}.h1-zone.on{background:var(--h1-white);color:#000}
 .h1-zone b.is-alert{color:var(--h1-red)}.h1-zone b.is-late{color:var(--h1-amber)}
 .h1-stage{display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:14px;position:relative;margin-top:8px}
@@ -96,18 +119,19 @@ button.h1-zone:hover{background:#2e3236}.h1-zone.on{background:var(--h1-white);c
 .h1-kv b{background:#24272a;border-radius:6px;padding:5px 8px;color:var(--h1-text);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .h1-tg{display:flex;justify-content:space-between;align-items:center;background:#1b1e2199;border:1px solid var(--h1-line);border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:11px}
 .h1-tg i{width:28px;height:16px;border-radius:8px;background:var(--h1-green);position:relative;flex:none}.h1-tg i:after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#0b0c0d}
-.h1-tg.off{color:#6b7277}.h1-tg.off i{background:#3a3f43}.h1-tg.off i:after{right:auto;left:2px;background:#8a9196}
+.h1-tg.off{color:#8a9196}.h1-tg.off i{background:#3a3f43}.h1-tg.off i:after{right:auto;left:2px;background:#8a9196}
 .h1-track{margin:6px 2px 10px}.h1-track div{display:flex;justify-content:space-between;font-size:11px;color:var(--h1-muted)}.h1-track b{color:var(--h1-text);font-weight:500}
 .h1-track p{position:relative;height:22px;margin:6px 0 0;border-radius:6px;background:repeating-linear-gradient(90deg,#3a3f43 0 1px,transparent 1px 13px) center/100% 8px no-repeat,#1b1e21}
 .h1-track i{position:absolute;top:2px;width:12px;height:18px;border-radius:4px;background:var(--h1-white);transition:left .9s cubic-bezier(.2,.8,.2,1)}
 .h1-out{display:flex;justify-content:space-between;font-size:11px;color:var(--h1-muted);padding:2px}.h1-out b{color:var(--h1-green);font-weight:600}
 .h1-list{padding:4px}.h1-list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;background:none;border:0;border-bottom:1px solid var(--h1-line);padding:8px;color:var(--h1-text);font:inherit;font-size:11px;text-align:left}
 .h1-list button:last-child{border:0}.h1-list button:hover{background:#ffffff08}.h1-list small{color:var(--h1-muted)}
-.h1-list .is-alert span:before{content:"▲ ";color:var(--h1-red)}.h1-list .is-late span:before{content:"▲ ";color:var(--h1-amber)}
+
 .h1-calm{margin:8px;font-size:11px;color:var(--h1-green)}
 .h1-scene{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:340px}
 .h1-campus{width:100%;max-width:660px;height:auto;overflow:visible}
-.h1-campus .bld{cursor:pointer;outline:none;transform-box:fill-box}
+.h1-campus .bld{cursor:pointer;outline:none;transform-box:fill-box}.h1-campus .bld.ro{cursor:default}
+.h1-campus .bld:focus-visible .f-t,.h1-campus .bld:focus-visible .f-l,.h1-campus .bld:focus-visible .f-r{stroke:#34d27b;stroke-width:2.6}
 /* Buildings rise only when the section is entered (motion.js sets .view-enter), not on every re-render. */
 .view-enter .h1-campus .bld{animation:h1-rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
 .h1-campus .bld polygon{stroke:#0b0c0d;stroke-width:.7;transition:filter .2s}

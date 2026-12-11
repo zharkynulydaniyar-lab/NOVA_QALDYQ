@@ -35,6 +35,15 @@ class DarkTheme(unittest.TestCase):
         fg, bg = re.findall(r"#[0-9a-f]{6}", out)
         self.assertGreater(lightness(fg), lightness(bg))
 
+    def test_soft_tints_become_neutral_and_signals_keep_colour(self):
+        def chroma(c):
+            h = c[1:7]
+            r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+            return max(r, g, b) - min(r, g, b)
+        self.assertLessEqual(chroma(theme.darken("#edf3e9")), 6)    # sage paper tint → graphite
+        self.assertLessEqual(chroma(theme.darken("#075c46", text=True)), 24)  # brand green text → near white
+        self.assertGreaterEqual(chroma(theme.darken("#d2513f")), 40)  # alert red stays red
+
     def test_alpha_kept(self):
         self.assertRegex(theme.darken("rgba(255,255,255,.5)"), r",\s*0?\.5\)$")
         self.assertEqual(len(theme.darken("#ffffff80")), 9)  # 8-digit hex keeps its alpha byte
