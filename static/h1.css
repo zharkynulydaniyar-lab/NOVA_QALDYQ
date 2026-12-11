@@ -58,6 +58,65 @@ body{background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-grad
 .h1 table th{color:var(--h1-muted)}
 .h1 .mini-progress i{background:var(--h1-green)}
 
+/* ---------- Control room (dashboard hero, h1-campus.js) ---------- */
+.h1-room{background:radial-gradient(90% 70% at 50% 35%,#1a1d20,#0e0f11 72%);border:1px solid var(--h1-line);border-radius:22px;padding:14px;margin:0 0 22px;position:relative;overflow:hidden}
+.h1-room:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(65% 55% at 50% 40%,#000,transparent);pointer-events:none}
+.h1-zones{display:flex;gap:6px;justify-content:center;overflow-x:auto;scrollbar-width:none;position:relative;padding:2px}
+.h1-zones{justify-content:flex-start;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.h1-zone{flex:none;border:0;background:#24272a;color:#cfd3d6;border-radius:8px;padding:7px 11px;font-family:inherit;font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap}
+button.h1-zone:hover{background:#2e3236}.h1-zone.on{background:var(--h1-white);color:#000}
+.h1-zone b.is-alert{color:var(--h1-red)}.h1-zone b.is-late{color:var(--h1-amber)}
+.h1-stage{display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:14px;position:relative;margin-top:8px}
+.h1-side h4{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:650;margin:14px 0 8px;color:var(--h1-text)}
+.h1-box{background:#15171a99;border:1px solid var(--h1-line);border-radius:12px;padding:8px;backdrop-filter:blur(6px)}
+.h1-kv{display:grid;grid-template-columns:1fr minmax(0,118px);gap:6px;align-items:center;padding:3px 2px;color:var(--h1-muted);font-size:11px}
+.h1-kv b{background:#24272a;border-radius:6px;padding:5px 8px;color:var(--h1-text);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h1-tg{display:flex;justify-content:space-between;align-items:center;background:#1b1e2199;border:1px solid var(--h1-line);border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:11px}
+.h1-tg i{width:28px;height:16px;border-radius:8px;background:var(--h1-green);position:relative;flex:none}.h1-tg i:after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#0b0c0d}
+.h1-tg.off{color:#6b7277}.h1-tg.off i{background:#3a3f43}.h1-tg.off i:after{right:auto;left:2px;background:#8a9196}
+.h1-track{margin:6px 2px 10px}.h1-track div{display:flex;justify-content:space-between;font-size:11px;color:var(--h1-muted)}.h1-track b{color:var(--h1-text);font-weight:500}
+.h1-track p{position:relative;height:22px;margin:6px 0 0;border-radius:6px;background:repeating-linear-gradient(90deg,#3a3f43 0 1px,transparent 1px 13px) center/100% 8px no-repeat,#1b1e21}
+.h1-track i{position:absolute;top:2px;width:12px;height:18px;border-radius:4px;background:var(--h1-white);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.h1-out{display:flex;justify-content:space-between;font-size:11px;color:var(--h1-muted);padding:2px}.h1-out b{color:var(--h1-green);font-weight:600}
+.h1-list{padding:4px}.h1-list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;background:none;border:0;border-bottom:1px solid var(--h1-line);padding:8px;color:var(--h1-text);font:inherit;font-size:11px;text-align:left}
+.h1-list button:last-child{border:0}.h1-list button:hover{background:#ffffff08}.h1-list small{color:var(--h1-muted)}
+.h1-list .is-alert span:before{content:"▲ ";color:var(--h1-red)}.h1-list .is-late span:before{content:"▲ ";color:var(--h1-amber)}
+.h1-calm{margin:8px;font-size:11px;color:var(--h1-green)}
+.h1-scene{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:340px}
+.h1-campus{width:100%;max-width:660px;height:auto;overflow:visible}
+.h1-campus .bld{cursor:pointer;outline:none;transform-box:fill-box}
+/* Buildings rise only when the section is entered (motion.js sets .view-enter), not on every re-render. */
+.view-enter .h1-campus .bld{animation:h1-rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.h1-campus .bld polygon{stroke:#0b0c0d;stroke-width:.7;transition:filter .2s}
+.h1-campus .bld:hover polygon,.h1-campus .bld:focus-visible polygon{filter:brightness(1.12)}
+.h1-campus .bld.is-selected .f-t{stroke:var(--h1-white);stroke-width:2.4}
+.h1-campus .bld.is-alert{animation:h1-glow 2.4s ease-in-out infinite}
+.view-enter .h1-campus .bld.is-alert{animation:h1-rise .7s cubic-bezier(.2,.8,.2,1) both,h1-glow 2.4s ease-in-out 1s infinite;animation-delay:var(--d),1s}
+.view-enter .h1-campus .pin{animation:h1-fade .5s ease both .6s}.h1-campus .pin-k{font:700 8.5px/1 "Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;fill:#ff8a80}.h1-campus .pin.is-late .pin-k{fill:#f7c27a}.h1-campus .pin.is-ok .pin-k{fill:#7fe3aa}.h1-campus .pin.is-ok rect,.h1-campus .pin.is-idle rect{stroke:#f4f5f6}.h1-campus .pin.is-idle .pin-k{fill:#cfd3d6}.h1-campus .pin-n{font:500 9.5px/1 "Segoe UI",sans-serif;fill:#eef0f1}
+.h1-legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:10.5px;color:var(--h1-muted);margin-top:4px}
+.h1-legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.h1-legend .is-alert:before{background:var(--h1-red)}.h1-legend .is-late:before{background:var(--h1-amber)}.h1-legend .is-ok:before{background:var(--h1-green)}.h1-legend .hint:before{display:none}
+@keyframes h1-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes h1-glow{0%,100%{filter:drop-shadow(0 0 0 #ff4b3e00)}50%{filter:drop-shadow(0 0 10px #ff4b3e99)}}
+@keyframes h1-fade{from{opacity:0}to{opacity:1}}
+.h1-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;position:relative}
+.h1-card{background:#141618;border:1px solid var(--h1-line);border-radius:16px;padding:14px;min-height:190px;position:relative;overflow:hidden}
+.h1-card h5{margin:0;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:650;text-align:center}
+.h1-gauge svg{display:block;width:190px;margin:6px auto 0}.h1-gauge .on{fill:#e9ebec}.h1-gauge .on2{fill:#9aa1a6}.h1-gauge .off{fill:#3a3f43}.h1-gauge .off2{fill:#2a2e31}
+.h1-big{text-align:center;font-size:26px;font-weight:300;margin-top:-50px;font-variant-numeric:tabular-nums}.h1-big small{display:block;font-size:10.5px;color:var(--h1-muted);letter-spacing:.06em;text-transform:uppercase}
+.h1-foot{display:flex;justify-content:space-between;color:var(--h1-muted);font-size:11px;margin-top:20px}.h1-foot b{color:var(--h1-text);font-weight:500}
+.h1-flow{background:var(--h1-white);color:#0b0c0d;border-color:#fff}.h1-flow h5{font-size:15px;letter-spacing:.02em}
+.h1-load{display:block;width:max-content;margin:8px auto 14px;background:var(--h1-red);color:#fff;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.h1-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:#e3e5e7}.h1-bar i{display:block;min-width:0}
+.h1-bar .s-submitted{background:#9aa1a6}.h1-bar .s-in_review{background:#f0a73a}.h1-bar .s-accepted{background:#1f9e58}.h1-bar .s-returned{background:#ff4b3e}
+.h1-flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;font-size:10.5px;color:#5f666b}.h1-flow-grid b{display:block;font-size:20px;font-weight:500;color:#0b0c0d}
+.h1-hex{display:grid;grid-template-columns:1fr 150px;gap:6px;align-items:center}.h1-hex h5{text-align:left}
+.h1-pct{font-size:40px;font-weight:300;line-height:1;margin-top:20px}.h1-hex small{color:var(--h1-muted)}
+.h1-hex-k{display:grid;gap:4px;margin-top:14px;font-size:10.5px;color:#b8bec2}.h1-hex-k i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.h1-hex .g,.h1-hex-k .g{fill:var(--h1-green);background:var(--h1-green)}.h1-hex .r,.h1-hex-k .r{fill:var(--h1-red);background:var(--h1-red)}.h1-hex polygon{opacity:.85}
+@media(max-width:1100px){.h1-stage{grid-template-columns:1fr}.h1-scene{order:-1;min-height:0}.h1-side{display:grid;grid-template-columns:1fr;}.h1-cards{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.h1-campus .bld,.h1-campus .bld.is-alert,.h1-campus .pin,.view-enter .h1-campus .bld,.view-enter .h1-campus .bld.is-alert,.view-enter .h1-campus .pin{animation:none}.h1-track i{transition:none}}
+
 @media(max-width:760px){
  .h1 .sidebar{padding:0 12px;gap:8px;height:56px}
  .h1 .sidebar>.brand>span{font-size:0;gap:0}

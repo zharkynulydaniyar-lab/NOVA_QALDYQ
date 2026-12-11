@@ -197,6 +197,8 @@ function renderMain() {
   $$('[data-worker-scene]').forEach(el=>{const retained=retainedScenes.get(el.dataset.workerScene);if(retained)el.replaceWith(retained);});
   $('#main').setAttribute('aria-busy',String(state.loading));
   bindCommon();
+  // Campus control room: picking a building only changes which canteen the room describes (no reload).
+  if(state.view==='dashboard'&&state.boot.user.role!=='operator')window.QaldyqCampus?.bind($('.h1-room'),id=>{state.campusOrg=String(id);renderMain();});
   if(state.view==='impact') bindImpact();
   if(state.view==='food')bindFood();
   if(state.view==='qr')bindQr();
@@ -229,7 +231,7 @@ function dashboardView() {
   const submittedOrgs=new Set(state.reports.filter(r=>r.status!=='draft'&&r.status!=='returned').map(r=>r.org_id));
   const missing=organizations.filter(o=>!submittedOrgs.has(o.id));
   return heading('Кампусқа шолу','Қалдық есебі, ресурстар және экологиялық көрсеткіштер.',createButton())+
-    studioHero(rows)+
+    (window.QaldyqCampus?QaldyqCampus.controlRoom({orgs:state.boot.organizations,reports:state.reports,accepted:rows,selected:state.campusOrg||state.org,today:new Date(state.boot.today+'T12:00:00'),canSelect:state.boot.user.role!=='operator'}):studioHero(rows))+
     filters()+statsCards()+(typeof dashboardExtras==='function'?dashboardExtras():'')+
     `<div class="chart-grid"><section class="panel chart-panel"><div class="panel-title"><div><h2>Қалдық динамикасы</h2><p>Қабылданған есептер · килограмм</p></div><span class="legend-dot">Ағымдағы кезең</span></div>${lineChart(rows)}</section><section class="panel"><div class="panel-title"><div><h2>Қалдық құрамы</h2><p>Түрлер бойынша бөлініс</p></div>${icon('leaf')}</div>${compositionChart(rows,kg)}</section></div>`+
     `<section class="panel chart-panel"><div class="panel-title"><div><h2>Ұйымдарды салыстыру</h2><p>Қабылданған есептер · килограмм</p></div>${icon('building')}</div>${orgChart(rows)}</section>`+
