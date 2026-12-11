@@ -28,6 +28,13 @@ class DarkTheme(unittest.TestCase):
     def test_dark_text_becomes_light(self):
         self.assertGreaterEqual(lightness(theme.darken("#23352c")), 0.8)
 
+    def test_muted_text_stays_readable(self):
+        # Secondary text (#7b857d) must clear WCAG AA (4.5:1) on the dark panels.
+        self.assertGreaterEqual(lightness(theme.darken("#7b857d", text=True)), 0.62)
+        out = theme.convert_css(".a{color:#7b857d;background:#7b857d}")
+        fg, bg = re.findall(r"#[0-9a-f]{6}", out)
+        self.assertGreater(lightness(fg), lightness(bg))
+
     def test_alpha_kept(self):
         self.assertRegex(theme.darken("rgba(255,255,255,.5)"), r",\s*0?\.5\)$")
         self.assertEqual(len(theme.darken("#ffffff80")), 9)  # 8-digit hex keeps its alpha byte

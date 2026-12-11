@@ -14,24 +14,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ["styles.css", "studio.css", "animations.css", "features.css", "i18n.css", "ops.css",
            "ops-labour.css", "ops-nav.css", "motion.css"]
+TEXT_PROPS = {"color", "fill", "caret-color", "-webkit-text-fill-color"}
 SKIP_PROPS = {"box-shadow", "text-shadow", "filter", "backdrop-filter"}
 COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b")
 NAMED = {"white": "#ffffff", "black": "#000000"}
 
 
-def _map(r, g, b):
+def _map(r, g, b, text=False):
     h, light, s = colorsys.rgb_to_hls(r, g, b)
     chroma = (1 - abs(2 * light - 1)) * s
     # Inverted lightness on a gentle curve: page whites land near #121416, dark inks near #d3d8d5.
-    light = 0.07 + (1 - light) ** 0.8 * 0.88
+    # Text gets a brighter curve so secondary greys keep WCAG AA contrast on the dark panels.
+    light = 0.07 + (1 - light) ** (0.5 if text else 0.8) * 0.88
     # Keep half of the original colourfulness (not of HLS saturation, which explodes near white),
     # so tinted paper backgrounds become neutral graphite while brand colours stay recognisable.
     room = 1 - abs(2 * light - 1)
     return colorsys.hls_to_rgb(h, light, min(1, chroma * 0.5 / room) if room else 0)
 
 
-def darken(color: str) -> str:
-    """Map one CSS colour (hex, rgb()/rgba(), white/black) to its dark-theme counterpart."""
+def darken(color: str, text: bool = False) -> str:
+    """Map one CSS colour (hex, rgb()/rgba(), white/black) to its dark-theme counterpart.
+    `text=True` is for foreground colours (color, fill, caret), which need extra lightness."""
     color = NAMED.get(color, color)
     if color.startswith("#"):
         h = color[1:]
@@ -41,20 +44,20 @@ def darken(color: str) -> str:
             h = "".join(c * 2 for c in h)
         r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
         alpha = h[6:8]
-        r, g, b = _map(r, g, b)
+        r, g, b = _map(r, g, b, text)
         return "#" + "".join(f"{round(v * 255):02x}" for v in (r, g, b)) + alpha
     parts = [p.strip() for p in color[color.index("(") + 1:-1].replace("/", ",").split(",")]
     if len(parts) < 3 or any("%" in p or "var" in p for p in parts[:3]):
         return color
-    r, g, b = _map(*(float(p) / 255 for p in parts[:3]))
+    r, g, b = _map(*(float(p) / 255 for p in parts[:3]), text=text)
     rgb = ",".join(str(round(v * 255)) for v in (r, g, b))
     return f"rgba({rgb},{parts[3]})" if len(parts) > 3 else f"rgb({rgb})"
 
 
-def _map_value(value: str) -> str:
+def _map_value(value: str, text: bool = False) -> str:
     # url(...) and var(--name, ...) names are copied untouched; colours elsewhere are mapped.
     pieces = re.split(r"(url\([^)]*\))", value)
-    return "".join(p if p.startswith("url(") else COLOUR.sub(lambda m: darken(m.group(0)), p) for p in pieces)
+    return "".join(p if p.startswith("url(") else COLOUR.sub(lambda m: darken(m.group(0), text), p) for p in pieces)
 
 
 def _split(text: str, sep: str):
@@ -110,7 +113,7 @@ def convert_css(text: str) -> str:
             prop = prop.strip()
             if prop.lower() in SKIP_PROPS or not COLOUR.search(re.sub(r"url\([^)]*\)", "", value)):
                 continue
-            kept.append(f"{prop}:{_map_value(value.strip())}")
+            kept.append(f"{prop}:{_map_value(value.strip(), prop.lower() in TEXT_PROPS)}")
         if kept:
             out.append(f"{head}{{{';'.join(kept)}}}")
     return "".join(out)

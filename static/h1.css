@@ -58,6 +58,12 @@ body{background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-grad
 .h1 table th{color:var(--h1-muted)}
 .h1 .mini-progress i{background:var(--h1-green)}
 
+/* White "result" card, as in the H1 reference (impact calculator). */
+.h1 .result-primary{background:var(--h1-white);border-color:#fff;color:#0b0c0d}
+.h1 .result-primary *{color:#0b0c0d}
+.h1 .result-primary span,.h1 .result-primary small,.h1 .result-primary p{color:#4a5054}
+.h1 .result-primary hr,.h1 .result-primary [class*=divider]{border-color:#d5d8da}
+
 /* ---------- Login ---------- */
 .login-layout{background:var(--h1-bg)}
 .login-story{background:radial-gradient(80% 60% at 50% 60%,#1a1d20,#0b0c0d 75%);color:var(--h1-text);border-right:1px solid var(--h1-line)}
@@ -123,7 +129,7 @@ button.h1-zone:hover{background:#2e3236}.h1-zone.on{background:var(--h1-white);c
 .h1-big{text-align:center;font-size:26px;font-weight:300;margin-top:-50px;font-variant-numeric:tabular-nums}.h1-big small{display:block;font-size:10.5px;color:var(--h1-muted);letter-spacing:.06em;text-transform:uppercase}
 .h1-foot{display:flex;justify-content:space-between;color:var(--h1-muted);font-size:11px;margin-top:20px}.h1-foot b{color:var(--h1-text);font-weight:500}
 .h1-flow{background:var(--h1-white);color:#0b0c0d;border-color:#fff}.h1-flow h5{font-size:15px;letter-spacing:.02em}
-.h1-load{display:block;width:max-content;margin:8px auto 14px;background:var(--h1-red);color:#fff;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.h1-load{display:block;width:max-content;margin:8px auto 14px;background:#c9302a;color:#fff;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .h1-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:#e3e5e7}.h1-bar i{display:block;min-width:0}
 .h1-bar .s-submitted{background:#9aa1a6}.h1-bar .s-in_review{background:#f0a73a}.h1-bar .s-accepted{background:#1f9e58}.h1-bar .s-returned{background:#ff4b3e}
 .h1-flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;font-size:10.5px;color:#5f666b}.h1-flow-grid b{display:block;font-size:20px;font-weight:500;color:#0b0c0d}
