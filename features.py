@@ -3,15 +3,12 @@ import calendar
 import math
 import statistics
 from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 def local_day():
-    try:
-        return datetime.now(ZoneInfo('Asia/Qyzylorda')).date()
-    except ZoneInfoNotFoundError:
-        from datetime import timezone
-        return datetime.now(timezone(timedelta(hours=5))).date()
+    """Campus calendar day. Uses the single campus clock in common.local_now() so tests and modules agree."""
+    import common  # late import: common re-exports this function
+    return common.local_now().date()
 
 
 def migrate(db):
