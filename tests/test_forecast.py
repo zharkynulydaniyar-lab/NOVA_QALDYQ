@@ -10,6 +10,13 @@ import mod_forecast
 import train_forecast
 from helpers import Client, ServerCase
 
+try:
+    import sklearn  # noqa: F401  optional: only the training command needs it
+    HAS_SKLEARN = True
+except ImportError:
+    HAS_SKLEARN = False
+needs_sklearn = unittest.skipUnless(HAS_SKLEARN, "scikit-learn is not installed (pip install -r requirements.txt)")
+
 NOW = datetime(2026, 11, 12, 9, 0)
 
 
@@ -63,6 +70,7 @@ class ForecastCore(unittest.TestCase):
         self.assertEqual((report["methods"]["existing"]["mae"], report["methods"]["existing"]["bias"]), (0, 0))
         self.assertIsNone(core.split_by_date(dataset[:40]))
 
+    @needs_sklearn
     def test_03_ml_is_not_assumed_to_be_better(self):
         days = working_days(90)
         constant = core.build_dataset(series(days) + [dict(r, dish_id=2) for r in series(days, lambda i: 20)] + [dict(r, dish_id=3) for r in series(days, lambda i: 35)], {"events": set(), "orders": []})
@@ -89,6 +97,7 @@ class ForecastApi(ServerCase):
         super().tearDownClass()
         common.local_now = cls.real_clock
 
+    @needs_sklearn
     def test_01_training_command_compares_methods_on_later_dates(self):
         log = io.StringIO()
         result = train_forecast.train(self.db_path, out=lambda line: log.write(str(line) + "\n"))

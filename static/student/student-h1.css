@@ -1,0 +1,42 @@
+/* Qaldyq student app · H1 layer, loaded after the generated student-dark.css. */
+@media screen{
+:root{--green:#f4f5f6;--deep:#0b0c0d;--lime:#34d27b;--leaf:#34d27b;--bg:#0b0c0d;--card:#141618;--line:#2a2e31;--text:#eef0f1;--muted:#8a9196;--warn:#f0a73a;--bad:#ff4b3e;color-scheme:dark}
+body{background:var(--bg);color:var(--text);background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:40px 40px;background-attachment:fixed}
+.s-top{background:#0b0c0de6;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:none}
+.s-brand{font-size:0;gap:0}.s-brand img,.s-brand b{display:none}
+.s-brand span{font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--text);display:flex;align-items:center;gap:9px}
+.s-brand span:before{content:"Q";display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#f4f5f6;color:#000;font-size:14px;font-weight:900;letter-spacing:0}
+.s-lang{background:#16181a;box-shadow:inset 0 0 0 1px var(--line)}.s-lang button{color:#b8bec2}.s-lang button.on{background:#f4f5f6;color:#000}
+.s-card,.s-mini,.s-search,.s-chip,input:not([type=checkbox]),select,textarea{background:var(--card);border-color:var(--line);color:var(--text)}
+.s-btn{background:#f4f5f6;color:#000}.s-btn.ghost{background:#1d2023;color:var(--text);border-color:var(--line)}.s-btn.danger{background:#1d2023;color:#ff8a80;border-color:#5a2621}
+.s-btn.lime{background:#f4f5f6;color:#000;box-shadow:none}
+.s-chip.on{background:#f4f5f6;color:#000;border-color:#f4f5f6}
+.s-note{background:#2a2112;border-color:#4a3a1c;color:#f7c27a}.s-note.info{background:#16181a;border-color:var(--line);color:#b8bec2}
+.s-hero{background:radial-gradient(90% 90% at 85% 15%,#1e2124,#0f1113 70%);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+.s-hero:after{display:none}.s-hero h1,.s-hero h1 span{color:var(--text)}.s-hero p{color:var(--muted)}
+.s-hero h1,.s-hero>p{position:relative;z-index:1;max-width:72%}
+.s-hero .s-campus{position:absolute;right:-96px;top:-8px;width:270px;pointer-events:none;opacity:.5;z-index:0}
+.s-hero .s-campus svg{width:100%;height:auto;display:block}
+.s-hero .s-campus .pin{display:none}
+.s-stats,.s-hero .s-btn{position:relative;z-index:1}
+.s-stats div{background:#16181acc;border-color:var(--line);backdrop-filter:blur(6px)}.s-stats strong{color:var(--text)}.s-stats span{color:var(--muted)}
+.s-photo{background:linear-gradient(135deg,#2a2e31,#1b1e21);color:#eef0f1;border:1px solid var(--line)}
+.s-heart{color:#4a5054}.s-heart.on{color:#ff4b3e}
+.s-step{background:#1d2023}.s-step button{background:#2a2e31;color:var(--text);box-shadow:none}
+.s-cart-bar button{background:#f4f5f6;color:#000;box-shadow:0 12px 30px #0008}.s-cart-n{background:#0b0c0d;color:#f4f5f6}
+.s-nav{background:#0f1113eb;border-top:1px solid var(--line)}.s-nav button{color:var(--muted)}.s-nav button.on{color:#000}
+.s-nav button::before{background:#f4f5f6}.s-nav button.on span{color:#f4f5f6}
+.s-nav button.on svg{stroke:#000}
+.s-sheet{background:#000000a6}.s-sheet-body{background:var(--card);border:1px solid var(--line)}.s-x{background:#24272a;color:var(--text)}
+.s-row{border-color:var(--line)}.s-portion{border-color:var(--line)}
+.s-qty button{background:#1d2023;border-color:var(--line);color:var(--text)}
+.s-code{background:#f4f5f6;color:#000}.s-code .s-left,.s-code p{color:#5f666b}
+.s-badge.confirmed{background:#0f2a1b;color:#7fe3aa}.s-badge.issued{background:#16222b;color:#9cc7e0}.s-badge.cancelled{background:#24272a;color:#b8bec2}.s-badge.no_show{background:#2f1512;color:#ff8a80}
+.s-toast{background:#f4f5f6;color:#000}.s-toast.bad{background:#ff4b3e;color:#fff}
+.s-skel i,.s-skel b{background:linear-gradient(90deg,#1b1e21 25%,#24272a 50%,#1b1e21 75%);background-size:300% 100%}
+.s-ava{background:#f4f5f6;color:#000}
+.s-mini strong{color:#f4f5f6}
+.s-link{color:#f4f5f6}
+@media(min-width:700px){.s-hero .s-campus{width:380px;right:-40px;top:-40px;opacity:.95}.s-hero h1,.s-hero>p{max-width:58%}}
+@media(prefers-reduced-motion:reduce){.s-skel i,.s-skel b{background:#1b1e21}}
+}

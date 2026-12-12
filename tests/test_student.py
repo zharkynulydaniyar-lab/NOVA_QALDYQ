@@ -2,7 +2,7 @@
 import os
 import threading
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import common
 import notify
@@ -186,7 +186,7 @@ class StudentOrders(ServerCase):
             self.assertEqual(notify.consume_link_code(db, code, "chat-1"), uid)
             self.assertIsNone(notify.consume_link_code(db, code, "chat-2"))  # one-time
         self.ok(self.other.post(f"/api/student/orders/{first['id']}/cancel"))
-        sent, moment = [], [datetime(2026, 11, 16, 4, 0, tzinfo=timezone.utc)]
+        sent, moment = [], [datetime.now(timezone.utc) + timedelta(seconds=1)]  # outbox rows are stamped with the real UTC time
         def flaky(address, payload):
             sent.append(address)
             if len(sent) == 1:
@@ -195,7 +195,7 @@ class StudentOrders(ServerCase):
             self.assertEqual(db.execute("SELECT status FROM orders WHERE id=?", (first["id"],)).fetchone()[0], "cancelled")  # the order does not depend on delivery
             self.assertEqual(notify.process(db, "telegram", flaky, clock=lambda: moment[0])["retry"], 1)
             self.assertEqual(notify.process(db, "telegram", flaky, clock=lambda: moment[0])["sent"], 0)  # not due yet
-            moment[0] = datetime(2026, 11, 16, 5, 0, tzinfo=timezone.utc)
+            moment[0] += timedelta(hours=1)
             self.assertEqual(notify.process(db, "telegram", flaky, clock=lambda: moment[0])["sent"], 1)
             self.assertEqual(notify.process(db, "telegram", flaky, clock=lambda: moment[0]), {"sent": 0, "retry": 0, "failed": 0, "skipped": 0, "blocked": 0})  # no duplicate
             notify.enqueue(db, uid, "order_status", "T", "B", "manual:1")

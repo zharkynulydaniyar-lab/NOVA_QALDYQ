@@ -38,9 +38,12 @@ const T = {
   sub_order: ['Тапсырыс күйі туралы хабарлау', 'Сообщать о статусе заказа'], sub_pickup: ['Алу уақыты туралы еске салу', 'Напоминать о времени получения'],
   staff: ['Қызметкерлерге арналған кіру', 'Вход для сотрудников'], staff_only: ['Бұл аккаунт қызметкерге тиесілі. Жұмыс кеңістігіне өтіңіз.', 'Это служебный аккаунт. Перейдите в рабочее пространство.'],
   net_error: ['Сервермен байланыс жоқ. Кейінірек қайталаңыз.', 'Нет связи с сервером. Повторите позже.'], updated: ['Жаңартылды', 'Обновлено'], install: ['Қосымшаны негізгі экранға орнатуға болады.', 'Приложение можно установить на главный экран.'],
-  empty_cart: ['Себет бос.', 'Корзина пуста.'], choose_slot: ['Алу уақытын таңдаңыз.', 'Выберите время получения.'], no_slots: ['Бос уақыт қалмады.', 'Свободного времени не осталось.'], at: ['сағат', 'в'],
+  empty_cart: ['Себет бос.', 'Корзина пуста.'], max_qty: ['Бір тағамнан ең көбі {0} порция.', 'Не больше {0} порций одного блюда.'], in_cart: ['себетте', 'в корзине'],
+  st_canteens: ['асхана', 'столовых'], st_dishes: ['тағам бүгін', 'блюд сегодня'], st_active: ['белсенді бронь', 'активных брони'], popular: ['Бүгін мәзірде', 'Сегодня в меню'], hero_cta: ['Мәзірді ашу', 'Открыть меню'], loading: ['Жүктелуде…', 'Загрузка…'],
+ choose_slot: ['Алу уақытын таңдаңыз.', 'Выберите время получения.'], no_slots: ['Бос уақыт қалмады.', 'Свободного времени не осталось.'], at: ['сағат', 'в'],
 };
-const state = { lang: store.get('qaldyq-language', 'kk') === 'ru' ? 'ru' : 'kk', tab: 'home', user: null, csrf: '', canteens: [], org: 0, date: '', menus: [], menuTime: '', cached: false, search: '', cart: store.get('qaldyq-cart', {}), favorites: new Set(), orders: null, online: navigator.onLine };
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = { menuLoading: true, enter: true, pop: 0, lang: store.get('qaldyq-language', 'kk') === 'ru' ? 'ru' : 'kk', tab: 'home', user: null, csrf: '', canteens: [], org: 0, date: '', menus: [], menuTime: '', cached: false, search: '', cart: store.get('qaldyq-cart', {}), favorites: new Set(), orders: null, online: navigator.onLine };
 const t = (key, ...args) => (T[key] || [key, key])[state.lang === 'ru' ? 1 : 0].replace(/\{(\d)\}/g, (_, i) => args[i]);
 const nm = (obj, key = 'name') => (state.lang === 'ru' && obj[key + '_ru']) || obj[key];
 const tenge = tiyn => (tiyn / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₸';
@@ -62,6 +65,7 @@ async function api(path, options = {}) {
 function setOnline(value) { state.online = value; const el = $('#net'); el.hidden = value; el.textContent = t('offline'); }
 function toast(message, bad = false) { const el = $('#toast'); el.textContent = message; el.className = 's-toast show' + (bad ? ' bad' : ''); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 4200); }
 function sheet(html) { $('#sheet-body').innerHTML = html; $('#sheet').hidden = false; $$('[data-x]', $('#sheet')).forEach(b => b.onclick = closeSheet); }
+function bump() { const b = $('#cart-open'); if (!b || calm()) return; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
 function closeSheet() { $('#sheet').hidden = true; $('#sheet-body').innerHTML = ''; }
 
 /* ---------- session ---------- */
@@ -87,16 +91,23 @@ function authSheet(mode = 'login', after = null) {
 /* ---------- menu ---------- */
 const menuKey = () => `qaldyq-menu:${state.date}`;
 async function loadMenu() {
+  const ticket = loadMenu.ticket = (loadMenu.ticket || 0) + 1, day = state.date;
+  state.menuLoading = true; let fresh = false;
   try {
-    const data = await api(`/api/public/menu?date=${state.date}`);
-    state.menus = data.menus; state.menuTime = data.generated_at; state.cached = false;
-    store.set(menuKey(), { menus: data.menus, at: data.generated_at });
+    const data = await api(`/api/public/menu?date=${day}`);
+    if (ticket !== loadMenu.ticket) return; // a newer date was chosen while this answer was on its way
+    state.menus = data.menus; state.menuTime = data.generated_at; state.cached = false; fresh = true;
+    store.set(`qaldyq-menu:${day}`, { menus: data.menus, at: data.generated_at });
   } catch (error) {
+    if (ticket !== loadMenu.ticket) return;
     const saved = store.get(menuKey(), null);
     if (error.network && saved) { state.menus = saved.menus; state.menuTime = saved.at; state.cached = true; }
     else { state.menus = []; state.cached = false; if (!error.network) toast(error.message, true); }
   }
-  pruneCart(); if (state.tab === 'menu' || state.tab === 'home') render();
+  state.menuLoading = false;
+  // Only a fresh server menu may drop cart lines; a failed or cached load keeps the saved choice.
+  if (fresh) pruneCart();
+  if (['menu', 'home', 'favorites'].includes(state.tab)) render();
 }
 function pruneCart() {
   // The cart is a saved choice only. Lines for menus that are no longer loaded for this date are kept per date.
@@ -106,7 +117,11 @@ function pruneCart() {
   state.cart[state.date] = cart; store.set('qaldyq-cart', state.cart);
 }
 const cartLines = () => { const cart = state.cart[state.date] || {}; return state.menus.flatMap(m => m.items.filter(i => cart[i.id]).map(i => ({ ...i, qty: cart[i.id], menu: m }))); };
-function setQty(itemId, qty) { const cart = state.cart[state.date] ||= {}; if (qty <= 0) delete cart[itemId]; else cart[itemId] = Math.min(5, qty); store.set('qaldyq-cart', state.cart); renderCartBar(); }
+const MAX_QTY = 5;
+const itemById = id => state.menus.flatMap(m => m.items).find(i => i.id === Number(id));
+// Per dish: at most MAX_QTY and never more than the portions still left (unknown when the menu is a cached copy).
+const maxQty = item => !item || state.cached ? MAX_QTY : Math.max(0, Math.min(MAX_QTY, item.remaining));
+function setQty(itemId, qty) { const cart = state.cart[state.date] ||= {}; if (qty <= 0) delete cart[itemId]; else cart[itemId] = Math.max(1, Math.min(maxQty(itemById(itemId)), qty)); store.set('qaldyq-cart', state.cart); renderCartBar(); }
 function dayChips() {
   const base = new Date(); const names = state.lang === 'ru' ? ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'] : ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб'];
   return [...Array(7)].map((_, i) => { const d = new Date(base); d.setDate(d.getDate() + i); const iso = isoDay(d); return `<button class="s-chip ${iso === state.date ? 'on' : ''}" data-date="${iso}">${i === 0 ? t('today') : i === 1 ? t('tomorrow') : `${names[d.getDay()]} ${d.getDate()}`}</button>`; }).join('');
@@ -120,21 +135,22 @@ function dishCards(menus) {
     if (!dishes.size) continue;
     html += `<h2>${esc(nm(canteen))}</h2><p class="s-sub">${menu.accepting ? `${t('until')}: ${esc(menu.order_deadline.replace('T', ' '))}` : t('closed')}</p><div class="s-grid">`;
     for (const [dishId, items] of dishes) {
-      const d = items[0], composition = nm(d, 'composition');
-      html += `<article class="s-card s-dish">${d.photo ? `<img class="s-photo" src="${esc(d.photo)}" alt="" loading="lazy">` : `<div class="s-photo" aria-hidden="true">${esc(nm(d)[0])}</div>`}<div><div class="s-dish-head"><h3>${esc(nm(d))}</h3><button class="s-heart ${state.favorites.has(dishId) ? 'on' : ''}" data-fav="${dishId}" aria-label="${t('favorites')}" aria-pressed="${state.favorites.has(dishId)}">♥</button></div>${composition ? `<p>${t('composition')}: ${esc(composition)}</p>` : ''}${items.map(i => { const out = !state.cached && i.remaining <= 0; return `<div class="s-portion"><div><strong>${tenge(i.price_tiyn)}</strong> · ${esc(nm(i, 'label'))}, ${i.grams} ${t('grams')}<br><span class="s-left ${out ? 'out' : ''}">${state.cached ? '' : out ? t('sold_out') : `${t('left')}: ${i.remaining}`}</span></div><button class="s-btn small" data-add="${i.id}" ${out || !menu.accepting ? 'disabled' : ''}>${t('add')}</button></div>`; }).join('')}</div></article>`;
+      const d = items[0], composition = nm(d, 'composition'), cart = state.cart[state.date] || {};
+      html += `<article class="s-card s-dish">${d.photo ? `<img class="s-photo" src="${esc(d.photo)}" alt="" loading="lazy">` : `<div class="s-photo" aria-hidden="true" style="--h:${(dishId * 47) % 360}">${esc(nm(d)[0])}</div>`}<div><div class="s-dish-head"><h3>${esc(nm(d))}</h3><button class="s-heart ${state.favorites.has(dishId) ? 'on' : ''} ${state.pop === dishId ? 'pop' : ''}" data-fav="${dishId}" aria-label="${t('favorites')}" aria-pressed="${state.favorites.has(dishId)}">♥</button></div>${composition ? `<p>${t('composition')}: ${esc(composition)}</p>` : ''}${items.map(i => { const out = !state.cached && i.remaining <= 0; return `<div class="s-portion"><div><strong>${tenge(i.price_tiyn)}</strong> · ${esc(nm(i, 'label'))}, ${i.grams} ${t('grams')}<br><span class="s-left ${out ? 'out' : ''}">${state.cached ? '' : out ? t('sold_out') : `${t('left')}: ${i.remaining}`}</span></div>${cart[i.id] ? `<div class="s-qty s-step" role="group" aria-label="${t('in_cart')}"><button data-dec-card="${i.id}" aria-label="−">−</button><strong>${cart[i.id]}</strong><button data-add="${i.id}" aria-label="+" ${!menu.accepting || cart[i.id] >= maxQty(i) ? 'disabled' : ''}>+</button></div>` : `<button class="s-btn small" data-add="${i.id}" ${out || !menu.accepting ? 'disabled' : ''}>${t('add')}</button>`}</div>`; }).join('')}</div></article>`;
     }
     html += '</div>';
   }
   return html;
 }
+function skeleton(n = 4) { return `<div class="s-grid" aria-busy="true" aria-label="${t('loading')}">${'<div class="s-card s-skel"><i></i><div><b></b><b></b><b></b></div></div>'.repeat(n)}</div>`; }
 function viewMenu() {
   const menus = state.menus.filter(m => !state.org || m.org_id === state.org), cards = dishCards(menus);
-  return `<h1>${t('menu')}</h1><div class="s-chips">${dayChips()}</div><div class="s-chips"><button class="s-chip ${state.org ? '' : 'on'}" data-org="0">${t('all')}</button>${state.canteens.map(c => `<button class="s-chip ${state.org === c.id ? 'on' : ''}" data-org="${c.id}">${esc(nm(c))}</button>`).join('')}</div><input class="s-search" id="search" type="search" placeholder="${t('search')}" value="${esc(state.search)}" aria-label="${t('search')}">${state.cached ? `<p class="s-note">${t('cached', esc(state.menuTime.replace('T', ' ')))}</p>` : ''}<p class="s-note info">${t('no_pay')}</p>${cards || `<p class="s-empty">${menus.length ? t('nothing') : t('no_menu')}</p>`}${!state.cached && state.menuTime ? `<p class="s-sub">${t('updated')}: ${esc(state.menuTime.replace('T', ' '))}</p>` : ''}`;
+  return `<h1>${t('menu')}</h1><div class="s-chips">${dayChips()}</div><div class="s-chips"><button class="s-chip ${state.org ? '' : 'on'}" data-org="0">${t('all')}</button>${state.canteens.map(c => `<button class="s-chip ${state.org === c.id ? 'on' : ''}" data-org="${c.id}">${esc(nm(c))}</button>`).join('')}</div><input class="s-search" id="search" type="search" placeholder="${t('search')}" value="${esc(state.search)}" aria-label="${t('search')}">${state.cached ? `<p class="s-note">${t('cached', esc(state.menuTime.replace('T', ' ')))}</p>` : ''}<p class="s-note info">${t('no_pay')}</p>${cards || (state.menuLoading ? skeleton() : `<p class="s-empty">${menus.length ? t('nothing') : t('no_menu')}</p>`)}${!state.cached && state.menuTime ? `<p class="s-sub">${t('updated')}: ${esc(state.menuTime.replace('T', ' '))}</p>` : ''}`;
 }
 function renderCartBar() {
   const lines = cartLines(), bar = $('#cart-bar'), show = lines.length && ['menu', 'home', 'favorites'].includes(state.tab);
   bar.hidden = !show; if (!show) return;
-  bar.innerHTML = `<button id="cart-open"><span>${t('cart')} · ${lines.reduce((s, l) => s + l.qty, 0)} ${t('portions')}</span><span>${tenge(lines.reduce((s, l) => s + l.qty * l.price_tiyn, 0))}</span></button>`;
+  bar.innerHTML = `<button id="cart-open"><span class="s-cart-l"><span class="s-cart-n">${lines.reduce((s, l) => s + l.qty, 0)}</span>${t('cart')} · ${t('checkout')}</span><span>${tenge(lines.reduce((s, l) => s + l.qty * l.price_tiyn, 0))}</span></button>`;
   $('#cart-open').onclick = openCart;
 }
 function openCart() {
@@ -169,8 +185,11 @@ async function confirmOrder(menuId) {
 
 /* ---------- other tabs ---------- */
 function viewHome() {
-  const today = state.menus.slice(0, 3).flatMap(m => m.items.slice(0, 2).map(i => ({ ...i, org: state.canteens.find(c => c.id === m.org_id) })));
-  return `<h1>${state.user ? `${t('hello')}, <span>${esc(state.user.name.split(' ')[0])}</span>!` : t('hello_guest')}</h1><p class="s-sub">${t('home_sub')}</p><p class="s-note info">${t('no_pay')}</p><h2>${t('canteens')}</h2>${state.canteens.map(c => `<article class="s-card"><h3>${esc(nm(c))}</h3><p>${esc(c.address)}</p>${c.hours ? `<p>${t('hours')}: ${esc(c.hours)}</p>` : ''}<p>${esc(c.description)}</p><p style="margin-top:8px"><button class="s-btn small ghost" data-open-org="${c.id}">${t('see_menu')}</button></p></article>`).join('')}${today.length ? `<h2>${t('today')}</h2>${today.map(i => `<div class="s-row"><div>${esc(nm(i))}<br><span class="s-left">${esc(nm(i.org || {}))}</span></div><strong>${tenge(i.price_tiyn)}</strong></div>`).join('')}` : ''}<p class="s-note" style="margin-top:16px">${t('demo')}</p><p class="s-sub">${t('install')}</p>`;
+  // One card per dish (a dish can have several portion sizes); the cheapest portion is shown.
+  const today = [...new Map(state.menus.slice(0, 3).flatMap(m => m.items.map(i => ({ ...i, org: state.canteens.find(c => c.id === m.org_id) }))).sort((a, b) => b.price_tiyn - a.price_tiyn).map(i => [`${i.org?.id}:${i.dish_id}`, i])).values()].slice(0, 6);
+  const dishes = new Set(state.menus.flatMap(m => m.items.map(i => i.dish_id))).size, active = (state.orders || []).filter(o => o.status === 'confirmed').length;
+  const stat = (n, label) => `<div><strong>${n}</strong><span>${label}</span></div>`;
+  return `<section class="s-hero"><h1>${state.user ? `${t('hello')}, <span>${esc(state.user.name.split(' ')[0])}</span>!` : t('hello_guest')}</h1><p>${t('home_sub')}</p><div class="s-stats">${stat(state.canteens.length, t('st_canteens'))}${stat(state.menuLoading ? '…' : dishes, t('st_dishes'))}${state.user && state.orders ? stat(active, t('st_active')) : ''}</div><button class="s-btn lime" data-go="menu">${t('hero_cta')} →</button>${window.QaldyqCampus && state.canteens.length ? `<div class="s-campus" aria-hidden="true" inert>${QaldyqCampus.svg(state.canteens.map(c => ({ id: c.id, name: nm(c) })), new Map(), 0)}</div>` : ''}</section><p class="s-note info">${t('no_pay')}</p>${today.length ? `<h2>${t('popular')}</h2><div class="s-rail">${today.map(i => `<button class="s-mini" data-open-org="${i.org?.id || 0}"><span class="s-photo" aria-hidden="true" style="--h:${(i.dish_id * 47) % 360}">${esc(nm(i)[0])}</span><b>${esc(nm(i))}</b><small>${esc(nm(i.org || {}))}</small><strong>${tenge(i.price_tiyn)}</strong></button>`).join('')}</div>` : ''}<h2>${t('canteens')}</h2>${state.canteens.map(c => `<article class="s-card s-canteen"><span class="s-ava" aria-hidden="true">${esc(nm(c)[0])}</span><div><h3>${esc(nm(c))}</h3><p>${esc(c.address)}</p>${c.hours ? `<p>${t('hours')}: ${esc(c.hours)}</p>` : ''}<p>${esc(c.description)}</p><p style="margin-top:8px"><button class="s-btn small ghost" data-open-org="${c.id}">${t('see_menu')} →</button></p></div></article>`).join('')}<p class="s-note" style="margin-top:16px">${t('demo')}</p><p class="s-sub">${t('install')}</p>`;
 }
 async function loadOrders() { if (!state.user) return; try { state.orders = (await api('/api/student/orders')).orders; } catch (error) { if (!error.network) toast(error.message, true); state.orders ||= []; } if (state.tab === 'orders') render(); }
 function qrSvg(value) { try { const qr = qrcode(0, 'M'); qr.addData(value); qr.make(); return qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); } catch { return ''; } }
@@ -198,25 +217,34 @@ function viewProfile() {
 async function loadProfile() { if (!state.user) return; try { const [p, n] = await Promise.all([api('/api/student/profile'), api('/api/student/notices')]); state.profile = p; state.notices = n.notices; if (state.tab === 'profile') render(); } catch { /* shown without extras */ } }
 
 /* ---------- shell ---------- */
-function go(tab) { state.tab = tab; history.replaceState(null, '', '#' + tab); render(); if (tab === 'orders') loadOrders(); if (tab === 'profile') loadProfile(); window.scrollTo(0, 0); }
+function go(tab) { state.tab = tab; state.enter = true; history.replaceState(null, '', '#' + tab); render(); if (tab === 'orders') loadOrders(); if (tab === 'profile') loadProfile(); window.scrollTo(0, 0); }
 function render() {
   document.documentElement.lang = state.lang;
   $$('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === state.lang));
   $('#nav').innerHTML = Object.keys(icons).map(k => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}" ${state.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg><span>${t(k)}</span>${k === 'orders' && state.orders?.some(o => o.status === 'confirmed') ? `<i class="s-dot">${state.orders.filter(o => o.status === 'confirmed').length}</i>` : ''}</button>`).join('');
   $$('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
-  $('#view').innerHTML = { home: viewHome, menu: viewMenu, favorites: viewFavorites, orders: viewOrders, profile: viewProfile }[state.tab]();
+  const view = $('#view');
+  view.innerHTML = { home: viewHome, menu: viewMenu, favorites: viewFavorites, orders: viewOrders, profile: viewProfile }[state.tab]();
+  // Entrance animation only when the page changes, not on every re-render (search typing, +/−).
+  view.classList.remove('s-enter'); if (state.enter && !calm()) { void view.offsetWidth; view.classList.add('s-enter'); } state.enter = false; state.pop = 0;
   bind(); renderCartBar();
 }
 function bind() {
-  $$('[data-date]').forEach(b => b.onclick = () => { state.date = b.dataset.date; render(); loadMenu(); });
+  $$('[data-date]').forEach(b => b.onclick = () => { state.date = b.dataset.date; state.enter = true; state.menuLoading = true; state.menus = []; render(); loadMenu(); });
   $$('[data-org]').forEach(b => b.onclick = () => { state.org = Number(b.dataset.org); render(); });
   $$('[data-open-org]').forEach(b => b.onclick = () => { state.org = Number(b.dataset.openOrg); go('menu'); });
   const search = $('#search'); if (search) search.oninput = () => { const pos = search.selectionStart; state.search = search.value; render(); const next = $('#search'); next.focus(); try { next.setSelectionRange(pos, pos); } catch { /* type=search */ } };
-  $$('[data-add]').forEach(b => b.onclick = () => { const id = b.dataset.add; setQty(id, ((state.cart[state.date] || {})[id] || 0) + 1); toast(`${t('cart')}: +1`); });
+  $$('[data-add]').forEach(b => b.onclick = () => {
+    const id = b.dataset.add, had = (state.cart[state.date] || {})[id] || 0, limit = maxQty(itemById(id));
+    if (had >= limit) return toast(limit < MAX_QTY ? `${t('left')}: ${limit}` : t('max_qty', MAX_QTY), true);
+    setQty(id, had + 1); render(); bump();
+  });
+  $$('[data-dec-card]').forEach(b => b.onclick = () => { const id = b.dataset.decCard; setQty(id, ((state.cart[state.date] || {})[id] || 0) - 1); render(); });
+  $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $$('[data-fav]').forEach(b => b.onclick = async () => {
     if (!state.user) return authSheet('login');
     const id = Number(b.dataset.fav), on = !state.favorites.has(id);
-    try { await api('/api/student/favorites', { method: 'POST', body: { dish_id: id, on } }); on ? state.favorites.add(id) : state.favorites.delete(id); render(); } catch (error) { toast(error.message, true); }
+    try { await api('/api/student/favorites', { method: 'POST', body: { dish_id: id, on } }); on ? state.favorites.add(id) : state.favorites.delete(id); state.pop = on ? id : 0; render(); } catch (error) { toast(error.message, true); }
   });
   $$('[data-login]').forEach(b => b.onclick = () => authSheet('login')); $$('[data-register]').forEach(b => b.onclick = () => authSheet('register'));
   $$('[data-cancel]').forEach(b => b.onclick = async () => { b.disabled = true; try { await api(`/api/student/orders/${b.dataset.cancel}/cancel`, { method: 'POST', body: {} }); toast(t('cancelled')); await loadOrders(); loadMenu(); } catch (error) { toast(error.message, true); b.disabled = false; } });
