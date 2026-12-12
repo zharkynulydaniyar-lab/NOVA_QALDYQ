@@ -65,6 +65,12 @@ test('the ATU main building (13 storeys) stands on the campus and is not an orga
   // As in the photo: blue window grid on the white slab, peach podium and wing, ornament bands, roof sign.
   for (const part of ['atu-window', 'atu-podium', 'atu-wing', 'atu-ornament', 'atu-roof-sign', 'atu-entrance']) assert.ok(svg.includes(part), part);
   assert.ok((svg.match(/class="atu-window"/g) || []).length >= 150, 'window grid');
+  // Building 2, from the team's photos: silver-panel slab with a small-window grid on a brick base, the taller
+  // block with the АТУ letters, the ALMATY TECHNOLOGICAL UNIVERSITY roof lettering and the grey entrance canopy.
+  assert.match(svg, /data-landmark="atu-2"/);
+  for (const part of ['atu2-brick', 'atu2-tower', 'atu2-canopy']) assert.ok(svg.includes(part), part);
+  assert.ok((svg.match(/class="atu2-window"/g) || []).length >= 100, 'building 2 windows');
+  assert.ok(svg.includes('ALMATY TECHNOLOGICAL UNIVERSITY') && svg.includes('>АТУ<'), 'roof lettering');
   assert.equal((svg.match(/data-org="/g) || []).length, 5);
 });
 

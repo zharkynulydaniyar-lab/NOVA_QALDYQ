@@ -110,14 +110,51 @@
     return s + '</g>';
   }
 
+  /* ATU building 2, drawn from the team's photos: a long nine-storey slab clad in silver metal panels with a
+     regular grid of small windows on a red-brick ground floor, a taller eleven-storey block at its far end with
+     the blue АТУ letters, the blue ALMATY TECHNOLOGICAL UNIVERSITY lettering along the roof and a grey canopy
+     over the entrance. Its long side faces the street on the right of the view. */
+  const SILVER = ['#dfe3e6', '#c9ced2', '#b3b9be'], BRICK = ['#c27a62', '#a85a43', '#8a4634'];
+  function atuSecond(x, y) {
+    const fh = 0.42, base = fh, w = 2.4, len = 9.6, floors = 8, top = base + floors * fh;
+    let s = `<g class="atu-2" data-landmark="atu-2" data-floors="${floors + 1}"><title>АТУ 2-корпус · Алматы технологиялық университеті</title>`;
+    // Taller block at the far (back) end: 1 brick storey + 10 panelled storeys, АТУ letters on the roof.
+    const tx = x - 0.4, ty = y - 3.0, tw = 3.2, td = 3.2, ttop = base + 10 * fh;
+    s += tinted(tx, ty, tw, td, base, BRICK, 0, 'atu2-brick') + tinted(tx, ty, tw, td, 10 * fh, SILVER, base, 'atu2-tower');
+    for (let f = 0; f < 10; f++) {
+      const a = base + f * fh + 0.12, b = a + 0.2;
+      for (let c = 0; c < 4; c++) { const cy = ty + 0.35 + c * 0.72; s += sideFace(tx + tw, cy, cy + 0.3, a, b, '#56626d', 'atu2-window'); }
+      for (let c = 0; c < 4; c++) { const cx = tx + 0.35 + c * 0.72; s += face(cx, cx + 0.3, ty + td, a, b, '#4a5560', 'atu2-window'); }
+    }
+    const [lx, ly] = iso(tx + tw, ty + td - 0.4, ttop + 0.12);
+    s += `<text class="atu2-letters" transform="matrix(0.866 -0.5 0 1 ${lx.toFixed(1)} ${ly.toFixed(1)})">АТУ</text>`;
+    // Long slab towards the viewer.
+    s += tinted(x, y, w, len, base, BRICK, 0, 'atu2-brick') + tinted(x, y, w, len, floors * fh, SILVER, base, 'atu2-slab');
+    for (let f = 0; f < floors; f++) {
+      const a = base + f * fh + 0.12, b = a + 0.2;
+      for (let c = 0; c < 16; c++) { const cy = y + 0.25 + c * (len - 0.5) / 16; s += sideFace(x + w, cy, cy + 0.3, a, b, '#56626d', 'atu2-window'); }
+      for (let c = 0; c < 3; c++) { const cx = x + 0.35 + c * 0.7; s += face(cx, cx + 0.3, y + len, a, b, '#4a5560', 'atu2-window'); }
+    }
+    for (let c = 0; c < 12; c++) { const cy = y + 0.4 + c * (len - 0.8) / 12; s += sideFace(x + w, cy, cy + 0.42, 0.1, base - 0.1, '#5b3a30', 'atu2-window'); }
+    // Roof lettering along the long side (reads left to right towards the back).
+    const [rx, ry] = iso(x + w, y + len - 0.4, top + 0.1);
+    s += `<text class="atu2-roof" transform="matrix(0.866 -0.5 0 1 ${rx.toFixed(1)} ${ry.toFixed(1)})">ALMATY TECHNOLOGICAL UNIVERSITY</text>`;
+    // Grey canopy over the entrance where the slab meets the tall block, with the flag pole.
+    s += tinted(x + w - 0.1, y - 0.9, 1.0, 1.6, 0.16, ['#eef0f1', '#c9ced2', '#9ea4a9'], base, 'atu2-canopy');
+    const [fx, fy] = iso(x + w + 0.7, y - 0.2, base + 0.16);
+    grow(fx, fy - 30);
+    s += `<line x1="${fx.toFixed(1)}" y1="${fy.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${(fy - 30).toFixed(1)}" stroke="#c2c7ca" stroke-width="1"/><polygon points="${pts([[fx, fy - 30], [fx + 9, fy - 27], [fx, fy - 24]])}" fill="#00afca"/>`;
+    return s + '</g>';
+  }
+
   function svg(orgs, flagMap, selectedId, { interactive = true, peaks = new Map() } = {}) {
     B = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
     const cols = 3, rows = Math.max(1, Math.ceil(orgs.length / cols)), pitch = 5, w = 3.4, rowStart = 7;
     const width = (cols - 1) * pitch + w, depth = rowStart + (rows - 1) * pitch + w;
-    let s = box(-1.6, -2.8, width + 3.2, depth + 4.4, 0.35, 'plate', -0.35);
+    let s = box(-6.4, -4.4, width + 8.0, depth + 6.0, 0.35, 'plate', -0.35);
     s += street(width / 2, depth + 2.4, 'Төле би көшесі', 'x') + street(width + 2.4, depth / 2 + 1, 'Байтұрсынұлы көшесі', 'y');
     s += tree(-0.9, rowStart - 1.6) + tree(width + 0.6, -0.9) + tree(width + 0.6, rowStart - 1.6);
-    s += atuMain(0.3, -1.0);
+    s += atuSecond(-5.6, -0.6) + atuMain(0.3, -1.0);
     const spots = orgs.map((org, i) => ({ org, i, x: (i % cols) * pitch, y: rowStart + Math.floor(i / cols) * pitch })).sort((a, b) => a.x + a.y - (b.x + b.y));
     const pins = [];
     for (const { org, i, x, y } of spots) {
@@ -184,7 +221,7 @@
 <div class="h1-stage">
  <aside class="h1-side"><h4>${sel ? 'Асхана деректері' : 'Кампус деректері'}</h4><div class="h1-box">${kv('Ұйым', sel ? name(sel) : `${orgs.length}`)}${kv('Есептер', `${mine.length}`)}${kv('Қабылданды', `${count('accepted')}`)}${kv('Соңғы есеп', last ? esc(last) : '—')}</div>
   <h4>Күйі</h4>${toggle('Есеп жіберілді', sent > 0)}${toggle('Тексерушіде қабылданды', count('accepted') > 0)}${toggle('Бөлек жинау', diverted > 0)}</aside>
- <div class="h1-scene">${svg(orgs, map, selected, { interactive: canSelect, peaks })}<div class="h1-legend"><span class="is-atu">АТУ бас корпусы · 13 қабат</span><span class="is-alert">Ауытқу</span><span class="is-late">Есеп кешікті</span><span class="is-ok">Қабылданды</span>${canSelect ? '<span class="hint">Ғимаратты басыңыз</span>' : ''}</div></div>
+ <div class="h1-scene">${svg(orgs, map, selected, { interactive: canSelect, peaks })}<div class="h1-legend"><span class="is-atu">АТУ бас корпусы · 13 қабат</span><span class="is-atu2">АТУ 2-корпус</span><span class="is-alert">Ауытқу</span><span class="is-late">Есеп кешікті</span><span class="is-ok">Қабылданды</span>${canSelect ? '<span class="hint">Ғимаратты басыңыз</span>' : ''}</div></div>
  <aside class="h1-side"><h4>Көрсеткіштер</h4><div class="h1-box">${track('Масса, кг', num(kg, 1), Math.min(1, kg / Math.max(1, sum(accepted, 'kg'))))}${track('кг / 100 порция', per100 === null ? '—' : num(per100, 2), per100 === null ? 0 : Math.min(1, per100 / 20))}<div class="h1-out"><span>Өңдеуге</span><b>${kg ? num(diverted / kg * 100, 1) : '0'}%</b></div></div>
   <h4>Назар аударыңыз</h4><div class="h1-box h1-list">${alerts.length ? alerts.slice(0, 4).map(row).join('') + (alerts.length > 4 ? `<p class="h1-more">+${alerts.length - 4}</p>` : '') : '<p class="h1-calm">Ескерту жоқ</p>'}</div></aside>
 </div>
@@ -218,7 +255,7 @@
     'Көрсеткіштер': 'Показатели', 'Масса, кг': 'Масса, кг', 'кг / 100 порция': 'кг / 100 порций', 'Өңдеуге': 'На переработку', 'Назар аударыңыз': 'Обратите внимание', 'Ескерту жоқ': 'Предупреждений нет',
     'Тіркелген қалдық': 'Учтённые отходы', 'кг · қабылданған': 'кг · принято', 'Тексеру аяқталды': 'Проверка завершена', 'Есептер ағыны': 'Поток отчётов', 'Жіберілді': 'Отправлено',
     'Тексеруде': 'На проверке', 'Қайтарылды': 'Возвращено', 'CO₂e және өңдеу': 'CO₂e и переработка', 'өңдеуге бағытталды': 'направлено на переработку', 'Қалдық жоғары': 'Много отходов', 'Таңдалды': 'Выбрано',
-    'Кампус картасы': 'Карта кампуса', 'АТУ бас корпусы · 13 қабат': 'Главный корпус АТУ · 13 этажей', 'Төле би көшесі': 'ул. Толе би', 'Байтұрсынұлы көшесі': 'ул. Байтурсынулы',
+    'Кампус картасы': 'Карта кампуса', 'АТУ бас корпусы · 13 қабат': 'Главный корпус АТУ · 13 этажей', 'Төле би көшесі': 'ул. Толе би', 'Байтұрсынұлы көшесі': 'ул. Байтурсынулы', 'АТУ 2-корпус': 'АТУ, 2-й корпус',
   };
   const i18n = window.QaldyqI18n;
   if (i18n?.extend) i18n.extend(Object.fromEntries(Object.entries(RU).filter(([k]) => !i18n.text || i18n.text(k, 'ru') === k)), [[/^(\d+) тексеруді күтуде$/, '$1 ждут проверки']]);
